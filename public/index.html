@@ -1,271 +1,111 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-	<head>
-		<meta charset="UTF-8" />
-		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-		<meta
-			name="description"
-			content="Forward incoming email from approved senders with Cloudflare Email Routing."
-		/>
-		<title>Email Routing Worker</title>
-		<style>
-			:root {
-				color-scheme: light;
-				font-family: Inter, system-ui, Avenir, Helvetica, Arial, sans-serif;
-				color: #171717;
-				background: #fafafa;
-				font-synthesis: none;
-				text-rendering: optimizeLegibility;
-				-webkit-font-smoothing: antialiased;
-			}
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Temp Mail - Free Temporary Email | GoWithDME</title>
+<meta name="description" content="Get a free temporary email address in seconds. Receive OTP &amp; verification codes. No signup. Auto-deletes in 24h.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://tempmail.gowithdme.com/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231f2328'/%3E%3Cpath d='M7 11l9 7 9-7M7 11v10h18V11z' fill='none' stroke='%23fff' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="GoWithDME">
+<meta property="og:title" content="Temp Mail - Free Temporary Email | GoWithDME">
+<meta property="og:description" content="Get a free temporary email address in seconds. Receive OTP &amp; verification codes. No signup. Auto-deletes in 24h.">
+<meta property="og:url" content="https://tempmail.gowithdme.com/">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"GoWithDME Temp Mail","url":"https://tempmail.gowithdme.com/","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","description":"Free temporary email address for receiving OTP and verification codes. No signup. Messages auto-delete after 24 hours.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@type":"Organization","name":"GoWithDME","url":"https://gowithdme.com/"}}
+</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
 
-			* {
-				box-sizing: border-box;
-			}
+<div class="app">
+  <header class="top">
+    <a class="brand" href="/" aria-label="GoWithDME Temp Mail"><i><svg viewBox="0 0 32 32" fill="none" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"><path d="M5 10l11 8 11-8M5 10v12h22V10z"/></svg></i>GoWithDME Temp Mail</a>
+    <nav aria-label="Main"><a href="about.html">About</a><a href="privacy.html">Privacy</a></nav>
+  </header>
 
-			body {
-				margin: 0;
-				min-width: 320px;
-				min-height: 100vh;
-			}
+  <section class="bar" aria-label="Your temporary address">
+    <div class="who">
+      <p class="lbl">Your temporary email address</p>
+      <output id="addr" aria-live="polite">Generating…</output>
+    </div>
+    <div class="acts">
+      <button id="bCopy" class="p" type="button">Copy</button>
+      <button id="bNew" type="button">New email</button>
+      <button id="bChange" type="button">Change</button>
+      <button id="bRefresh" type="button">Refresh</button>
+      <button id="bClear" class="d" type="button">Clear inbox</button>
+    </div>
+  </section>
 
-			header {
-				position: relative;
-				z-index: 1;
-				display: flex;
-				align-items: center;
-				justify-content: space-between;
-				padding: 1.5rem 1.5rem 1rem;
-			}
+  <main class="mail" id="mail">
+    <aside class="list" aria-label="Inbox">
+      <div class="lh"><h2>Inbox</h2><small id="stat" role="status">Not checked yet</small></div>
+      <ul id="list"></ul>
+    </aside>
 
-			.brand {
-				display: flex;
-				align-items: center;
-				gap: 0.75rem;
-			}
+    <article class="view" id="view" aria-live="polite">
+      <div class="empty" id="vEmpty">
+        <div>
+          <p><b>Select an email to read it</b></p>
+          <p>New messages appear on the left. The inbox refreshes every 10 seconds.</p>
+          <p class="warn">Do not use for banking or sensitive accounts.</p>
+        </div>
+      </div>
+      <div class="msg" id="vBody" hidden>
+        <div class="mb">
+          <button id="bBack" type="button">Back</button>
+          <button id="vOtp" class="p" type="button" hidden>Copy OTP</button>
+          <button id="vDel" class="d" type="button">Delete</button>
+        </div>
+        <h2 id="vSub"></h2>
+        <p class="meta" id="vMeta"></p>
+        <pre id="vText"></pre>
+        <div class="lk" id="vLinksWrap" hidden>
+          <h3>Links in this email</h3>
+          <div id="vLinks"></div>
+        </div>
+      </div>
+    </article>
+  </main>
+</div>
 
-			.logo {
-				display: block;
-				width: auto;
-				height: 1.25rem;
-				opacity: 0.9;
-			}
+<dialog id="dlg">
+  <form id="dlgForm" method="dialog">
+    <h2>Change email</h2>
+    <p>Pick your own name (3-30 characters: a-z, 0-9, dot, dash, underscore).</p>
+    <div class="inp"><input id="dlgName" type="text" maxlength="30" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="myname" aria-label="Email name"><span>@mail.gowithdme.com</span></div>
+    <div id="dlgErr" role="alert"></div>
+    <div class="row"><button id="dlgCancel" type="button">Cancel</button><button class="p" type="submit">Use this address</button></div>
+  </form>
+</dialog>
 
-			.divider {
-				width: 1px;
-				height: 1rem;
-				background: rgba(0, 0, 0, 0.14);
-			}
+<section class="info">
+  <h2>What is Temp Mail?</h2>
+  <p>Temp Mail is a free disposable email service. You get a working address instantly, with no signup and no password. Messages sent to it appear in the inbox above within seconds and are deleted automatically after 24 hours.</p>
+  <h2>How to use it</h2>
+  <ol>
+    <li>Press <b>Copy</b> to copy your temporary address.</li>
+    <li>Paste it into the signup form of the site or app you are testing.</li>
+    <li>Open the message here and press <b>Copy OTP</b> or open the verification link.</li>
+  </ol>
+  <h2>Frequently asked questions</h2>
+  <details><summary>Is Temp Mail free?</summary><p>Yes. It is completely free and needs no registration.</p></details>
+  <details><summary>How long are emails kept?</summary><p>Each address keeps up to 20 messages, and they are removed automatically 24 hours after the latest message arrives.</p></details>
+  <details><summary>Why did my OTP not arrive?</summary><p>Some services block disposable email domains. Wait a minute, press Refresh, or try New email and request the code again.</p></details>
+  <details><summary>Can anyone read my inbox?</summary><p>Anyone who knows your exact address can read its inbox, so never use Temp Mail for private or sensitive accounts.</p></details>
+</section>
 
-			header h1 {
-				margin: 0;
-				color: #737373;
-				font-size: 0.875rem;
-				font-weight: 500;
-			}
+<footer>
+  <nav aria-label="Footer"><a href="about.html">About</a><a href="privacy.html">Privacy Policy</a><a href="mailto:info@gowithdme.com">Contact</a></nav>
+  <p>Do not use for banking / sensitive accounts.</p>
+  <p>&copy; <span id="yr">2026</span> GoWithDME</p>
+</footer>
 
-			header a {
-				display: inline-flex;
-				align-items: center;
-				gap: 0.25rem;
-				color: #737373;
-				font-size: 0.75rem;
-				font-weight: 500;
-				text-decoration: none;
-				transition: color 150ms ease;
-			}
-
-			header a:hover {
-				color: #171717;
-			}
-
-			header a:focus-visible {
-				border-radius: 0.25rem;
-				outline: 2px solid #2563eb;
-				outline-offset: 0.25rem;
-			}
-
-			.docs-arrow {
-				width: 0.875rem;
-				height: 0.875rem;
-			}
-
-			main {
-				display: grid;
-				min-height: calc(100vh - 4.75rem);
-				place-items: center;
-				padding: 2rem 1.5rem 6rem;
-			}
-
-			.content {
-				width: min(100%, 46rem);
-				text-align: left;
-			}
-
-			h2 {
-				margin: 0;
-				font-size: clamp(2rem, 4vw, 2.75rem);
-				font-weight: 600;
-				letter-spacing: -0.04em;
-				line-height: 1.12;
-				text-wrap: balance;
-			}
-
-			.summary {
-				width: 100%;
-				margin: 1rem 0 0;
-				color: #404040;
-				font-size: 1.125rem;
-				line-height: 1.65;
-				text-wrap: pretty;
-			}
-
-			code {
-				font-family:
-					ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-				font-size: 0.92em;
-				font-weight: 500;
-				letter-spacing: -0.02em;
-			}
-
-			.allowed {
-				display: flex;
-				align-items: center;
-				justify-content: flex-start;
-				gap: 0.5rem;
-				margin: 1.5rem 0 0;
-				color: #525252;
-				font-size: 0.95rem;
-			}
-
-			.allowed::before {
-				content: "";
-				width: 0.45rem;
-				height: 0.45rem;
-				border-radius: 999px;
-				background: #22c55e;
-			}
-
-			.allowed strong {
-				color: #262626;
-				font-weight: 600;
-			}
-
-			.warning {
-				display: flex;
-				gap: 0.75rem;
-				align-items: flex-start;
-				width: 100%;
-				margin: 2rem 0 0;
-				padding: 0.875rem 1rem;
-				border-radius: 0.75rem;
-				background: #fffbeb;
-				box-shadow: inset 0 0 0 1px #fde68a;
-				color: #854d0e;
-				font-size: 0.875rem;
-				line-height: 1.5;
-				text-align: left;
-				text-wrap: pretty;
-			}
-
-			.warning-mark {
-				display: grid;
-				width: 1.25rem;
-				height: 1.25rem;
-				place-items: center;
-				flex: 0 0 auto;
-				border-radius: 999px;
-				background: #fef3c7;
-				font-size: 0.75rem;
-				font-weight: 750;
-			}
-
-			@media (max-width: 560px) {
-				header {
-					padding: 1.25rem 1rem 0.75rem;
-				}
-
-				.docs-label {
-					font-size: 0;
-				}
-
-				.docs-label::after {
-					content: "Docs";
-					font-size: 0.75rem;
-				}
-
-				main {
-					min-height: calc(100vh - 4rem);
-					padding: 2rem 1rem 4rem;
-				}
-
-				h2 {
-					font-size: 2rem;
-				}
-			}
-		</style>
-	</head>
-	<body>
-		<header>
-			<div class="brand">
-				<svg
-					class="logo"
-					viewBox="0 0 460 271.2"
-					aria-label="Cloudflare"
-					role="img"
-				>
-					<path
-						fill="#FBAD41"
-						d="M328.6,125.6c-0.8,0-1.5,0.6-1.8,1.4l-4.8,16.7c-2.1,7.2-1.3,13.8,2.2,18.7c3.2,4.5,8.6,7.1,15.1,7.4l26.2,1.6c0.8,0,1.5,0.4,1.9,1c0.4,0.6,0.5,1.5,0.3,2.2c-0.4,1.2-1.6,2.1-2.9,2.2l-27.3,1.6c-14.8,0.7-30.7,12.6-36.3,27.2l-2,5.1c-0.4,1,0.3,2,1.4,2h93.8c1.1,0,2.1-0.7,2.4-1.8c1.6-5.8,2.5-11.9,2.5-18.2c0-37-30.2-67.2-67.3-67.2C330.9,125.5,329.7,125.5,328.6,125.6z"
-					/>
-					<path
-						fill="#F6821F"
-						d="M292.8,204.4c2.1-7.2,1.3-13.8-2.2-18.7c-3.2-4.5-8.6-7.1-15.1-7.4l-123.1-1.6c-0.8,0-1.5-0.4-1.9-1s-0.5-1.4-0.3-2.2c0.4-1.2,1.6-2.1,2.9-2.2l124.2-1.6c14.7-0.7,30.7-12.6,36.3-27.2l7.1-18.5c0.3-0.8,0.4-1.6,0.2-2.4c-8-36.2-40.3-63.2-78.9-63.2c-35.6,0-65.8,23-76.6,54.9c-7-5.2-15.9-8-25.5-7.1c-17.1,1.7-30.8,15.4-32.5,32.5c-0.4,4.4-0.1,8.7,0.9,12.7c-27.9,0.8-50.2,23.6-50.2,51.7c0,2.5,0.2,5,0.5,7.5c0.2,1.2,1.2,2.1,2.4,2.1h227.2c1.3,0,2.5-0.9,2.9-2.2L292.8,204.4z"
-					/>
-				</svg>
-				<span class="divider" aria-hidden="true"></span>
-				<h1>Email Routing starter</h1>
-			</div>
-			<a href="https://developers.cloudflare.com/email-service/email-routing/">
-				<span class="docs-label">Documentation</span>
-				<svg
-					class="docs-arrow"
-					viewBox="0 0 16 16"
-					fill="none"
-					aria-hidden="true"
-				>
-					<path
-						d="M3 8h10M9 4l4 4-4 4"
-						stroke="currentColor"
-						stroke-width="1.5"
-						stroke-linecap="round"
-						stroke-linejoin="round"
-					/>
-				</svg>
-			</a>
-		</header>
-
-		<main>
-			<div class="content">
-				<h2>Email Routing starter</h2>
-				<p class="summary">
-					Forwarding emails sent to
-					<code id="route-address">support@company.example</code>, to
-					<code id="forward-to">owner@mailbox.example</code>
-				</p>
-				<p class="allowed">
-					Allowed sender list:
-					<strong id="allowed-senders-state">Configured</strong>
-				</p>
-
-				<div class="warning" id="configuration-warning" role="alert">
-					<span class="warning-mark" aria-hidden="true">!</span>
-					<span>
-						Replace the example email addresses in
-						<code>wrangler.jsonc</code> before deploying this Worker
-					</span>
-				</div>
-			</div>
-		</main>
-	</body>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="app.js" defer></script>
+</body>
 </html>
