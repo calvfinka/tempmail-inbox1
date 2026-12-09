@@ -10,9 +10,12 @@ export default {
   },
   async fetch(req, env) {
     const u = new URL(req.url);
-    const e = u.searchParams.get("email");
-    if (!e) return new Response("need ?email=");
-    const d = await env.TEMPMAIL_KV.get("inbox:" + e.toLowerCase()) || "[]";
-    return new Response(d, { headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*" } });
+    if (u.pathname === "/api/inbox") {
+      const e = u.searchParams.get("email");
+      if (!e) return new Response("need ?email=");
+      const d = await env.TEMPMAIL_KV.get("inbox:" + e.toLowerCase()) || "[]";
+      return new Response(d, { headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*" } });
+    }
+    return env.ASSETS.fetch(req);
   }
 }

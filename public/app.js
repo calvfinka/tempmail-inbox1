@@ -2,7 +2,7 @@
 "use strict";
 
 var DOMAIN = "mail.gowithdme.com";
-var API = "https://tempmail-inbox1.calvfinka.workers.dev/?email=";
+var API = "https://tempmail-inbox1.calvfinka.workers.dev/api/inbox/api/inbox/api/inbox?email=";
 var KEY = "tm_state_v2";
 var POLL = 10000;
 var BASE_TITLE = document.title;
