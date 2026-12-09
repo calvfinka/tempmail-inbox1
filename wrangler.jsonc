@@ -4,6 +4,12 @@
 	"main": "src/index.ts",
 	"compatibility_date": "2025-10-08",
 	"upload_source_maps": true,
+	"kv_namespaces": [
+		{
+			"binding": "TEMPMAIL_KV",
+			"id": "2f042685489e4ce19e2959390aecf211"
+		}
+	],
 	"assets": {
 		"binding": "ASSETS",
 		"directory": "./public",
