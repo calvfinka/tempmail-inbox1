@@ -2,15 +2,17 @@
 "use strict";
 
 var DOMAIN = "mail.gowithdme.com";
-var API = "https://tempmail-inbox1.calvfinka.workers.dev/api/inbox?email=";
+var ORIGIN = "https://tempmail-inbox1.calvfinka.workers.dev";
+var API = ORIGIN + "/api/inbox?email=";
 var KEY = "tm_state_v2";
 var POLL = 10000;
 var BASE_TITLE = document.title;
 var NAME_RE = /^[a-z0-9](?:[a-z0-9._-]{1,28})[a-z0-9]$/;
+var CATS = { otp: "Code", verify: "Verify", promo: "Promo", other: "Other" };
 
 var $ = function (id) { return document.getElementById(id); };
 var st = { local: "", cut: 0, hid: [], read: [] };
-var mails = [], sel = null, busy = false, timer = null;
+var mails = [], sel = null, busy = false, timer = null, filt = "", LIMIT = 20, TTL = 24;
 
 /* ---------- state ---------- */
 function save() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }
@@ -141,50 +143,108 @@ function otpOf(t) {
   return m ? m[1] : "";
 }
 
+/* ---------- sender, category ---------- */
+function fromName(raw, env) {
+  var i = (raw || "").search(/\r?\n\r?\n/);
+  var h = hdr(i < 0 ? (raw || "") : raw.slice(0, i), "from");
+  if (h) {
+    h = subj(h);
+    var m = h.match(/^\s*"?([^"<]+?)"?\s*<[^>]+>/);
+    if (m && m[1].trim()) return m[1].trim();
+    var a = h.match(/<([^>]+)>/);
+    if (a) return a[1];
+    if (h.trim()) return h.trim();
+  }
+  return env || "unknown";
+}
+function hue(s) { var h = 0; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 360; return h; }
+function avatar(name, cls) {
+  var a = el("span", cls || "av", (name.replace(/[^A-Za-z0-9]/g, "").charAt(0) || "?").toUpperCase());
+  a.style.background = "hsl(" + hue(name) + " 45% 42%)";
+  return a;
+}
+function otpKey(t) {
+  var m = t.match(/(?:code|kode|otp|pin|verification|verifikasi)[^\d]{0,40}(\d{4,8})(?!\d)/i);
+  return m ? m[1] : "";
+}
+function guessCat(sub, text) {
+  var s = (sub || "").toLowerCase();
+  if (otpKey(sub + " " + text)) return "otp";
+  if (/(verif|confirm|konfirmasi|activate|aktivasi|magic link|secure link|sign[- ]?in|log[- ]?in|masuk|reset|password|kata sandi|welcome|selamat datang)/.test(s)) return "verify";
+  if (/(promo|diskon|discount|% off|sale\b|offer|penawaran|newsletter|weekly|digest|deal|voucher|cashback)/.test(s)) return "promo";
+  return "other";
+}
+
 /* ---------- render ---------- */
 function unreadCount(vis) { return vis.filter(function (m) { return st.read.indexOf(m.at) < 0; }).length; }
 
+function drawChips(vis) {
+  var n = { "": vis.length, otp: 0, verify: 0, promo: 0, other: 0 };
+  vis.forEach(function (m) { n[m.cat]++; });
+  [].forEach.call($("chips").children, function (b) {
+    var c = b.dataset.c;
+    b.querySelector("b").textContent = n[c];
+    b.classList.toggle("on", c === filt);
+  });
+}
+function drawMeter(vis) {
+  $("cnt").textContent = mails.length;
+  $("cap").textContent = LIMIT;
+  var bar = $("bar"); bar.style.width = Math.min(100, Math.round(mails.length / LIMIT * 100)) + "%";
+  bar.classList.toggle("full", mails.length >= LIMIT);
+  $("ttl").textContent = "Auto-deletes after " + TTL + "h";
+  var f = $("faqTtl"); if (f) f.textContent = "Each address keeps up to " + LIMIT + " messages, removed automatically " + TTL + " hours after the latest message arrives.";
+}
+
 function render() {
-  var vis = visible(), ul = $("list");
+  var all = visible(), ul = $("list");
+  drawChips(all); drawMeter(all);
+  var vis = filt ? all.filter(function (m) { return m.cat === filt; }) : all;
   ul.textContent = "";
   if (!vis.length) {
     var li = el("li", "none");
-    var b = el("b"); var dot = el("span", "dot"); b.appendChild(dot); b.appendChild(document.createTextNode("Waiting for emails..."));
-    li.appendChild(b);
-    li.appendChild(el("span", "", "Send a message to " + addr() + " and it will show up here."));
+    li.appendChild(el("b", "", all.length ? "Nothing in this filter" : "Waiting for emails…"));
+    li.appendChild(document.createTextNode(all.length ? "Try another category." : "Send a message to " + addr() + " and it will show up here."));
     ul.appendChild(li);
   }
   vis.forEach(function (m) {
     var li = el("li");
     var btn = el("button", "item" + (m.at === sel ? " on" : "") + (st.read.indexOf(m.at) < 0 ? " unread" : ""));
     btn.type = "button";
+    btn.appendChild(avatar(m.name));
+    var box = el("div", "im");
     var r1 = el("div", "r1");
-    r1.appendChild(el("span", "fr", m.from));
+    r1.appendChild(el("span", "fr", m.name));
     r1.appendChild(el("span", "tm", fmt(m.at)));
-    btn.appendChild(r1);
-    var sj = el("div", "sj", m.sub);
-    if (m.otp) sj.appendChild(el("span", "pill", "OTP " + m.otp));
-    btn.appendChild(sj);
-    btn.appendChild(el("div", "sn", m.body.replace(/\s+/g, " ").slice(0, 100)));
+    box.appendChild(r1);
+    box.appendChild(el("div", "sj", m.sub));
+    box.appendChild(el("div", "sn", m.body.replace(/\s+/g, " ").slice(0, 100)));
+    var r3 = el("div", "r3");
+    r3.appendChild(el("span", "tag " + m.cat, CATS[m.cat]));
+    if (m.otp) r3.appendChild(el("span", "pill", m.otp));
+    box.appendChild(r3);
+    btn.appendChild(box);
     btn.onclick = function () { select(m.at); };
     li.appendChild(btn);
     ul.appendChild(li);
   });
 
-  var cur = vis.filter(function (m) { return m.at === sel; })[0];
+  var cur = all.filter(function (m) { return m.at === sel; })[0];
   $("mail").classList.toggle("has-sel", !!cur);
   $("vEmpty").hidden = !!cur;
   $("vBody").hidden = !cur;
   if (cur) {
     $("vSub").textContent = cur.sub;
-    var meta = $("vMeta"); meta.textContent = "";
-    var f = el("b", "", "From: "); meta.appendChild(f); meta.appendChild(document.createTextNode(cur.from));
-    meta.appendChild(document.createElement("br"));
-    meta.appendChild(el("b", "", "To: ")); meta.appendChild(document.createTextNode(cur.to));
-    meta.appendChild(document.createElement("br"));
-    meta.appendChild(document.createTextNode(new Date(cur.at).toLocaleString()));
+    var av = $("vAv"), na = avatar(cur.name, "av");
+    na.id = "vAv"; av.parentNode.replaceChild(na, av);
+    $("vFrom").textContent = cur.name;
+    $("vMeta").textContent = cur.from + " · " + new Date(cur.at).toLocaleString();
+    var tg = $("vTag"); tg.className = "tag " + cur.cat; tg.textContent = CATS[cur.cat];
     $("vText").textContent = cur.body || "(empty message)";
-    var o = $("vOtp"); o.hidden = !cur.otp; o.textContent = "Copy OTP " + cur.otp;
+    $("vOtpBox").hidden = !cur.otp; $("vOtpCode").textContent = cur.otp;
+    var go = $("vGo"), first = cur.cat !== "promo" && cur.links[0];
+    go.hidden = !(first && /verif|confirm|activate|token|magic|login|signin|reset|secure/i.test(first));
+    if (!go.hidden) go.href = first;
     var lw = $("vLinksWrap"), lk = $("vLinks"); lk.textContent = "";
     lw.hidden = !cur.links.length;
     cur.links.forEach(function (u) {
@@ -192,7 +252,7 @@ function render() {
       lk.appendChild(a);
     });
   }
-  var n = unreadCount(vis);
+  var n = unreadCount(all);
   document.title = (n ? "(" + n + ") " : "") + BASE_TITLE;
 }
 
@@ -200,7 +260,7 @@ function select(at) {
   sel = at;
   if (st.read.indexOf(at) < 0) { st.read.push(at); if (st.read.length > 100) st.read.shift(); save(); }
   render();
-  var v = $("view"); if (v) v.scrollTop = 0;
+  var v = $("view"); if (v && v.scrollIntoView && window.innerWidth < 860) v.scrollIntoView({ block: "start" });
 }
 
 /* ---------- address ---------- */
@@ -211,7 +271,7 @@ function paintAddr() {
 }
 function setAddr(local) {
   st = { local: local, cut: 0, hid: [], read: [] };
-  mails = []; sel = null; busy = false;
+  mails = []; sel = null; busy = false; filt = "";
   save(); paintAddr(); render(); load();
 }
 
@@ -222,12 +282,20 @@ function load() {
   var me = addr();
   setStat("Checking…");
   fetch(API + encodeURIComponent(me), { cache: "no-store" })
-    .then(function (r) { if (!r.ok) throw new Error("bad status"); return r.json(); })
+    .then(function (r) {
+      if (!r.ok) throw new Error("bad status");
+      var l = +r.headers.get("X-Limit-Max"), t = +r.headers.get("X-Ttl-Hours");
+      if (l > 0) LIMIT = l; if (t > 0) TTL = t;
+      return r.json();
+    })
     .then(function (j) {
       if (me !== addr() || !Array.isArray(j)) return;
       mails = j.filter(function (m) { return m && typeof m.at === "number"; }).map(function (m) {
-        var b = parseBody(m.text);
-        return { from: m.from || "unknown", to: m.to || me, sub: subj(m.subject), at: m.at, body: b.text, links: b.links, otp: otpOf(b.text) };
+        var b = parseBody(m.text), sub = subj(m.subject);
+        var cat = CATS[m.cat] ? m.cat : guessCat(sub, b.text);
+        var code = cat === "otp" || cat === "verify" ? (otpKey(sub + " " + b.text) || (cat === "otp" ? otpOf(b.text) : "")) : "";
+        if (cat !== "otp" && otpKey(sub + " " + b.text)) cat = "otp";
+        return { from: m.from || "unknown", name: fromName(m.text, m.from), to: m.to || me, sub: sub, at: m.at, body: b.text, links: b.links, otp: code, cat: cat };
       }).sort(function (a, b) { return b.at - a.at; });
       setStat("Updated " + new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" }));
       render();
@@ -244,11 +312,18 @@ function poll() {
 $("bCopy").onclick = function () { copy(addr(), "Address copied"); };
 $("bNew").onclick = function () { setAddr(rnd()); toast("New address ready"); };
 $("bRefresh").onclick = function () { load(); };
+$("chips").onclick = function (e) {
+  var b = e.target.closest ? e.target.closest("button") : null;
+  if (!b) return;
+  filt = b.dataset.c; sel = null; render();
+};
 $("bClear").onclick = function () {
   if (!mails.length) { toast("Inbox is already empty"); return; }
-  if (!window.confirm("Clear all messages from this inbox view?")) return;
+  if (!window.confirm("Delete all messages in this inbox?")) return;
   st.cut = Math.max.apply(null, mails.map(function (m) { return m.at; }));
-  sel = null; save(); render(); toast("Inbox cleared");
+  sel = null; save(); render();
+  fetch(ORIGIN + "/api/clear?email=" + encodeURIComponent(addr()), { method: "POST" }).then(function () { mails = []; render(); }, function () {});
+  toast("Inbox cleared");
 };
 $("bBack").onclick = function () { sel = null; render(); };
 $("vDel").onclick = function () {
@@ -257,7 +332,7 @@ $("vDel").onclick = function () {
 };
 $("vOtp").onclick = function () {
   var c = visible().filter(function (m) { return m.at === sel; })[0];
-  if (c && c.otp) copy(c.otp, "OTP copied: " + c.otp);
+  if (c && c.otp) copy(c.otp, "Code copied: " + c.otp);
 };
 
 var dlg = $("dlg");

@@ -21,29 +21,41 @@
 </head>
 <body>
 
-<div class="app">
-  <header class="top">
-    <a class="brand" href="/" aria-label="GoWithDME Temp Mail"><i><svg viewBox="0 0 32 32" fill="none" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"><path d="M5 10l11 8 11-8M5 10v12h22V10z"/></svg></i>GoWithDME Temp Mail</a>
-    <nav aria-label="Main"><a href="about.html">About</a><a href="privacy.html">Privacy</a></nav>
-  </header>
+<header class="top">
+  <a class="brand" href="/" aria-label="GoWithDME Temp Mail"><i><svg viewBox="0 0 32 32" fill="none" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"><path d="M5 10l11 8 11-8M5 10v12h22V10z"/></svg></i>Temp Mail</a>
+  <nav aria-label="Main"><a href="about.html">About</a><a href="privacy.html">Privacy</a></nav>
+</header>
 
-  <section class="bar" aria-label="Your temporary address">
-    <div class="who">
-      <p class="lbl">Your temporary email address</p>
+<main class="app">
+  <section class="card addr" aria-label="Your temporary address">
+    <p class="lbl">Your temporary address</p>
+    <div class="arow">
       <output id="addr" aria-live="polite">Generating…</output>
+      <button id="bCopy" class="btn p" type="button">Copy</button>
     </div>
-    <div class="acts">
-      <button id="bCopy" class="p" type="button">Copy</button>
-      <button id="bNew" type="button">New email</button>
-      <button id="bChange" type="button">Change</button>
-      <button id="bRefresh" type="button">Refresh</button>
-      <button id="bClear" class="d" type="button">Clear inbox</button>
+    <div class="tools">
+      <button id="bNew" class="btn" type="button">New</button>
+      <button id="bChange" class="btn" type="button">Change</button>
+      <button id="bRefresh" class="btn" type="button">Refresh</button>
+      <button id="bClear" class="btn d" type="button">Clear</button>
+    </div>
+    <div class="meter" aria-label="Inbox limits">
+      <span class="cnt"><b id="cnt">0</b> / <span id="cap">20</span> messages</span>
+      <span class="track"><i id="bar"></i></span>
+      <span class="ttl" id="ttl">Auto-deletes after 24h</span>
+      <span class="live"><i></i><small id="stat" role="status">Not checked yet</small></span>
     </div>
   </section>
 
-  <main class="mail" id="mail">
+  <section class="mail" id="mail">
     <aside class="list" aria-label="Inbox">
-      <div class="lh"><h2>Inbox</h2><small id="stat" role="status">Not checked yet</small></div>
+      <div class="chips" id="chips" role="group" aria-label="Filter by type">
+        <button class="on" data-c="" type="button">All <b>0</b></button>
+        <button data-c="otp" type="button">Codes <b>0</b></button>
+        <button data-c="verify" type="button">Verify <b>0</b></button>
+        <button data-c="promo" type="button">Promo <b>0</b></button>
+        <button data-c="other" type="button">Other <b>0</b></button>
+      </div>
       <ul id="list"></ul>
     </aside>
 
@@ -51,18 +63,27 @@
       <div class="empty" id="vEmpty">
         <div>
           <p><b>Select an email to read it</b></p>
-          <p>New messages appear on the left. The inbox refreshes every 10 seconds.</p>
+          <p>The inbox refreshes every 10 seconds.</p>
           <p class="warn">Do not use for banking or sensitive accounts.</p>
         </div>
       </div>
       <div class="msg" id="vBody" hidden>
         <div class="mb">
-          <button id="bBack" type="button">Back</button>
-          <button id="vOtp" class="p" type="button" hidden>Copy OTP</button>
-          <button id="vDel" class="d" type="button">Delete</button>
+          <button id="bBack" class="btn" type="button">&larr; Back</button>
+          <span class="sp"></span>
+          <button id="vDel" class="btn d" type="button">Delete</button>
         </div>
         <h2 id="vSub"></h2>
-        <p class="meta" id="vMeta"></p>
+        <div class="who2">
+          <span class="av" id="vAv"></span>
+          <div><b id="vFrom"></b><small id="vMeta"></small></div>
+          <span class="tag" id="vTag"></span>
+        </div>
+        <div class="codebox" id="vOtpBox" hidden>
+          <div><small>Verification code</small><code id="vOtpCode"></code></div>
+          <button id="vOtp" class="btn p" type="button">Copy code</button>
+        </div>
+        <a class="btn p go" id="vGo" href="#" target="_blank" rel="noopener noreferrer nofollow" hidden>Open verification link</a>
         <pre id="vText"></pre>
         <div class="lk" id="vLinksWrap" hidden>
           <h3>Links in this email</h3>
@@ -70,8 +91,15 @@
         </div>
       </div>
     </article>
-  </main>
-</div>
+  </section>
+
+  <section class="info">
+    <details><summary>How it works</summary><p>Copy your address, use it on any signup form, then open the message here. Codes and verification links are picked out for you. Messages are deleted automatically.</p></details>
+    <details><summary>How long are emails kept?</summary><p id="faqTtl">Each address keeps up to 20 messages, removed automatically 24 hours after the latest message arrives.</p></details>
+    <details><summary>Why did my code not arrive?</summary><p>Some services block disposable email domains. Wait a minute, press Refresh, or try New and request the code again.</p></details>
+    <details><summary>Can anyone read my inbox?</summary><p>Anyone who knows your exact address can read its inbox, so never use Temp Mail for private or sensitive accounts.</p></details>
+  </section>
+</main>
 
 <dialog id="dlg">
   <form id="dlgForm" method="dialog">
@@ -79,30 +107,13 @@
     <p>Pick your own name (3-30 characters: a-z, 0-9, dot, dash, underscore).</p>
     <div class="inp"><input id="dlgName" type="text" maxlength="30" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="myname" aria-label="Email name"><span>@mail.gowithdme.com</span></div>
     <div id="dlgErr" role="alert"></div>
-    <div class="row"><button id="dlgCancel" type="button">Cancel</button><button class="p" type="submit">Use this address</button></div>
+    <div class="row"><button id="dlgCancel" class="btn" type="button">Cancel</button><button class="btn p" type="submit">Use this address</button></div>
   </form>
 </dialog>
 
-<section class="info">
-  <h2>What is Temp Mail?</h2>
-  <p>Temp Mail is a free disposable email service. You get a working address instantly, with no signup and no password. Messages sent to it appear in the inbox above within seconds and are deleted automatically after 24 hours.</p>
-  <h2>How to use it</h2>
-  <ol>
-    <li>Press <b>Copy</b> to copy your temporary address.</li>
-    <li>Paste it into the signup form of the site or app you are testing.</li>
-    <li>Open the message here and press <b>Copy OTP</b> or open the verification link.</li>
-  </ol>
-  <h2>Frequently asked questions</h2>
-  <details><summary>Is Temp Mail free?</summary><p>Yes. It is completely free and needs no registration.</p></details>
-  <details><summary>How long are emails kept?</summary><p>Each address keeps up to 20 messages, and they are removed automatically 24 hours after the latest message arrives.</p></details>
-  <details><summary>Why did my OTP not arrive?</summary><p>Some services block disposable email domains. Wait a minute, press Refresh, or try New email and request the code again.</p></details>
-  <details><summary>Can anyone read my inbox?</summary><p>Anyone who knows your exact address can read its inbox, so never use Temp Mail for private or sensitive accounts.</p></details>
-</section>
-
 <footer>
   <nav aria-label="Footer"><a href="about.html">About</a><a href="privacy.html">Privacy Policy</a><a href="mailto:info@gowithdme.com">Contact</a></nav>
-  <p>Do not use for banking / sensitive accounts.</p>
-  <p>&copy; <span id="yr">2026</span> GoWithDME</p>
+  <p>Do not use for banking / sensitive accounts. &copy; <span id="yr">2026</span> GoWithDME</p>
 </footer>
 
 <div id="toast" role="status" aria-live="polite"></div>
