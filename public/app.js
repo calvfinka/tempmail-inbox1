@@ -5,7 +5,10 @@ var DOMAIN = "mail.gowithdme.com";
 var ORIGIN = "https://tempmail-inbox1.calvfinka.workers.dev";
 var API = ORIGIN + "/api/";
 var KEY = "tm_state_v2";
-var POLL = 10000;
+/* Polling adaptif: cepat saat ada aktivitas, melambat saat dibiarkan, berhenti setelah lama diam. */
+var POLL = 10000, POLL_MID = 20000, POLL_SLOW = 45000, POLL_MAX = 60000;
+var T_FAST = 3 * 60000, T_MID = 10 * 60000, T_STOP = 20 * 60000;
+var lastAct = Date.now(), paused = false, fails = 0;
 var BASE_TITLE = document.title;
 var NAME_RE = /^[a-z0-9](?:[a-z0-9._-]{1,28})[a-z0-9]$/;
 var CATS = { otp: "Code", verify: "Verify", promo: "Promo", other: "Other" };
@@ -399,23 +402,41 @@ function load() {
           code: m.code || "", snip: m.snip || "", att: m.att || 0, html: !!m.html
         };
       }).sort(function (a, b) { return b.at - a.at; });
+      fails = 0;
       announce();
       setStat("Updated " + new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" }));
       renderList();
     })
-    .catch(function () { setStat("Can't reach inbox. Retrying…"); })
-    .then(function () { busy = false; });
+    .catch(function () { fails = Math.min(fails + 1, 4); setStat("Can't reach inbox. Retrying…"); })
+    .then(function () { busy = false; tick(); });
 }
 function announce() {
   var vis = visible();
   if (known === null) { known = {}; vis.forEach(function (m) { known[m.id] = 1; }); return; }
   var fresh = vis.filter(function (m) { return !known[m.id]; });
   fresh.forEach(function (m) { known[m.id] = 1; });
+  if (fresh.length) lastAct = Date.now();
   if (fresh.length) toast(fresh.length === 1 ? "New email from " + fresh[0].name + (fresh[0].code ? " · code " + fresh[0].code : "") : fresh.length + " new emails");
 }
-function poll() {
-  clearInterval(timer);
-  timer = setInterval(function () { if (!document.hidden) load(); }, POLL);
+function nextDelay() {
+  var idle = Date.now() - lastAct;
+  var d = idle < T_FAST ? POLL : idle < T_MID ? POLL_MID : POLL_SLOW;
+  if (fails) d = Math.min(POLL_MAX, d * Math.pow(2, fails));
+  return Math.round(d * (0.9 + Math.random() * 0.2)); // sedikit acak agar banyak tab tidak menembak bersamaan
+}
+function tick() {
+  clearTimeout(timer);
+  if (document.hidden || !st.local) return; // tab disembunyikan: berhenti, lanjut saat tab terlihat lagi
+  if (Date.now() - lastAct > T_STOP) { paused = true; setStat("Paused to save data. Tap Refresh to check again."); return; }
+  timer = setTimeout(function () {
+    if (navigator.onLine === false) { tick(); return; }
+    load();
+  }, nextDelay());
+}
+function wake() {
+  var now = Date.now(), idle = now - lastAct, was = paused;
+  lastAct = now; paused = false;
+  if (was || idle > T_FAST) load(); // kembali aktif setelah lama diam: cek segera dan kembali ke ritme cepat
 }
 
 /* ---------- events ---------- */
@@ -474,11 +495,12 @@ $("dlgForm").onsubmit = function (e) {
   dlg.close(); setAddr(v); toast("Address changed");
 };
 
-document.addEventListener("visibilitychange", function () { if (!document.hidden) load(); });
+document.addEventListener("visibilitychange", function () { if (document.hidden) clearTimeout(timer); else { lastAct = Date.now(); paused = false; load(); } });
+window.addEventListener("online", function () { fails = 0; load(); });
+["pointerdown", "keydown", "touchstart"].forEach(function (ev) { document.addEventListener(ev, wake, { passive: true }); });
 var yr = $("yr"); if (yr) yr.textContent = new Date().getFullYear();
 
 /* ---------- start ---------- */
 if (restore()) { paintAddr(); renderList(); load(); }
 else setAddr(rnd());
-poll();
 })();

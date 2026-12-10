@@ -35,3 +35,6 @@ Email Routing: Cloudflare dashboard > Email Routing > Catch-all > Send to a Work
 
 ## Lampiran
 Lampiran base64 sampai 1 MB per berkas (maks. 5 berkas, total sekitar 2 MB per email) disimpan di KV dengan kunci `att:<alamat>:<id>:<k>` dan TTL sama dengan pesannya. Unduh lewat `GET /api/attachment?email=&id=&k=`; selalu dikirim sebagai `application/octet-stream` + `attachment` + `nosniff`. Lampiran yang lebih besar hanya didaftar.
+
+## Polling
+`app.js` memeriksa kotak masuk secara adaptif: tiap ~10 detik selama 3 menit sejak aktivitas terakhir atau email baru, ~20 detik sampai menit ke-10, ~45 detik sampai menit ke-20, lalu berhenti (tekan Refresh atau sentuh halaman untuk lanjut). Tab yang tersembunyi tidak polling dan langsung memeriksa saat dibuka lagi. Saat gagal, jeda naik bertahap sampai 60 detik. Konstanta ada di bagian atas `public/app.js` (`POLL`, `T_FAST`, `T_MID`, `T_STOP`).
