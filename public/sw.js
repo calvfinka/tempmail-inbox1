@@ -1,7 +1,7 @@
 /* Service worker Temp Mail: hanya menyimpan "kerangka" halaman (HTML, CSS, JS, ikon) agar aplikasi cepat dibuka
    dan tetap tampil saat offline. /api/* tidak pernah disimpan, jadi isi email tidak ada di cache. */
-var VER = "tm-shell-v1";
-var SHELL = ["/", "/style.css", "/app.js", "/i18n.js", "/qr.js", "/manifest.json", "/icon-192.png"];
+var VER = "tm-shell-v2";
+var SHELL = ["/", "/style.css", "/app.js", "/i18n.js", "/qr.js", "/theme.js", "/manifest.json", "/icon-192.png"];
 
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(VER).then(function (c) { return c.addAll(SHELL); }).then(function () { return self.skipWaiting(); }));
