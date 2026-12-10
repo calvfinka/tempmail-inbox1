@@ -1,6 +1,3 @@
-cp public/app.js frontend/app.js
-npx wrangler deploy
-git add -A && git commit -m "API lewat domain sendiri" && git push
 (function () {
 "use strict";
 
@@ -13,6 +10,9 @@ var KEY = "tm_state_v2";
 /* Polling adaptif: cepat saat ada aktivitas, melambat saat dibiarkan, berhenti setelah lama diam. */
 var POLL = 10000, POLL_MID = 20000, POLL_SLOW = 45000, POLL_MAX = 60000;
 var T_FAST = 3 * 60000, T_MID = 10 * 60000, T_STOP = 20 * 60000;
+var POLL_HIDDEN = 30000, T_HIDDEN = 10 * 60000; // tab disembunyikan: tetap cek tiap 30 detik, tapi hanya 10 menit sejak aktivitas terakhir
+var ALERT_KEY = "tm_alert_v1", alertsOn = true, actx = null;
+try { alertsOn = localStorage.getItem(ALERT_KEY) !== "0"; } catch (e) {}
 var lastAct = Date.now(), paused = false, fails = 0;
 var BASE_TITLE = document.title;
 var NAME_RE = /^[a-z0-9](?:[a-z0-9._-]{1,28})[a-z0-9]$/;
@@ -421,24 +421,60 @@ function load() {
     })
     .then(function () { busy = false; tick(); });
 }
+/* ---------- notifikasi: bunyi + getar ---------- */
+function unlockAudio() {
+  try {
+    if (!actx) { var C = window.AudioContext || window.webkitAudioContext; if (C) actx = new C(); }
+    if (actx && actx.state === "suspended") actx.resume();
+  } catch (e) {}
+}
+function beep() {
+  if (!actx || actx.state !== "running") return;
+  try {
+    var t = actx.currentTime;
+    [880, 1175].forEach(function (f, i) {
+      var o = actx.createOscillator(), g = actx.createGain(), s = t + i * 0.16;
+      o.type = "sine"; o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, s);
+      g.gain.exponentialRampToValueAtTime(0.18, s + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, s + 0.14);
+      o.connect(g); g.connect(actx.destination);
+      o.start(s); o.stop(s + 0.15);
+    });
+  } catch (e) {}
+}
+function notify() {
+  if (!alertsOn) return;
+  beep();
+  try { if (navigator.vibrate) navigator.vibrate([120, 60, 120]); } catch (e) {}
+}
+function paintAlert() {
+  var b = $("bAlert"); if (!b) return;
+  b.textContent = "Alerts: " + (alertsOn ? "on" : "off");
+  b.setAttribute("aria-pressed", alertsOn ? "true" : "false");
+}
+
 function announce() {
   var vis = visible();
   if (known === null) { known = {}; vis.forEach(function (m) { known[m.id] = 1; }); return; }
   var fresh = vis.filter(function (m) { return !known[m.id]; });
   fresh.forEach(function (m) { known[m.id] = 1; });
-  if (fresh.length) lastAct = Date.now();
+  if (fresh.length) { lastAct = Date.now(); notify(); }
   if (fresh.length) toast(fresh.length === 1 ? "New email from " + fresh[0].name + (fresh[0].code ? " · code " + fresh[0].code : "") : fresh.length + " new emails");
 }
 function nextDelay() {
   var idle = Date.now() - lastAct;
   var d = idle < T_FAST ? POLL : idle < T_MID ? POLL_MID : POLL_SLOW;
+  if (document.hidden) d = Math.max(d, POLL_HIDDEN);
   if (fails) d = Math.min(POLL_MAX, d * Math.pow(2, fails));
   return Math.round(d * (0.9 + Math.random() * 0.2)); // sedikit acak agar banyak tab tidak menembak bersamaan
 }
 function tick() {
   clearTimeout(timer);
-  if (document.hidden || !st.local) return; // tab disembunyikan: berhenti, lanjut saat tab terlihat lagi
-  if (Date.now() - lastAct > T_STOP) { paused = true; setStat("Paused to save data. Tap Refresh to check again."); return; }
+  if (!st.local) return;
+  // tab disembunyikan: tetap cek pelan selama notifikasi aktif dan belum lewat 10 menit; selebihnya berhenti sampai tab terlihat lagi
+  if (document.hidden && (!alertsOn || Date.now() - lastAct > T_HIDDEN)) return;
+  if (!document.hidden && Date.now() - lastAct > T_STOP) { paused = true; setStat("Paused to save data. Tap Refresh to check again."); return; }
   timer = setTimeout(function () {
     if (navigator.onLine === false) { tick(); return; }
     load();
@@ -454,6 +490,16 @@ function wake() {
 $("bCopy").onclick = function () { copy(addr(), "Address copied"); };
 $("bNew").onclick = function () { setAddr(rnd()); toast("New address ready"); };
 $("bRefresh").onclick = function () { load(); };
+$("bAlert").onclick = function () {
+  alertsOn = !alertsOn;
+  try { localStorage.setItem(ALERT_KEY, alertsOn ? "1" : "0"); } catch (e) {}
+  paintAlert();
+  if (alertsOn) { unlockAudio(); beep(); try { if (navigator.vibrate) navigator.vibrate(80); } catch (e) {} }
+  toast(alertsOn ? "Alerts on: sound and vibration for new emails" : "Alerts off");
+  tick();
+};
+paintAlert();
+["pointerup", "click", "keydown", "touchend"].forEach(function (ev) { document.addEventListener(ev, unlockAudio, { passive: true }); });
 $("chips").onclick = function (e) {
   var b = e.target.closest ? e.target.closest("button") : null;
   if (!b) return;
@@ -506,7 +552,7 @@ $("dlgForm").onsubmit = function (e) {
   dlg.close(); setAddr(v); toast("Address changed");
 };
 
-document.addEventListener("visibilitychange", function () { if (document.hidden) clearTimeout(timer); else { lastAct = Date.now(); paused = false; load(); } });
+document.addEventListener("visibilitychange", function () { if (document.hidden) tick(); else { lastAct = Date.now(); paused = false; load(); } });
 window.addEventListener("online", function () { fails = 0; load(); });
 ["pointerdown", "keydown", "touchstart"].forEach(function (ev) { document.addEventListener(ev, wake, { passive: true }); });
 var yr = $("yr"); if (yr) yr.textContent = new Date().getFullYear();
