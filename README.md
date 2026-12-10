@@ -3,6 +3,15 @@
 Email sementara di `mail.gowithdme.com`. Cloudflare Email Routing mengirim email masuk ke Worker `tempmail-inbox1`,
 yang menyimpannya di KV (`TEMPMAIL_KV`) dan memberi kategori: **Kode**, **Verifikasi**, **Promo**, **Lainnya**.
 
+## Cara kerja isi email
+Email mentah diurai di Worker (`src/mime.ts`, tanpa dependensi) sebelum disimpan: header MIME, multipart bersarang, base64 / quoted-printable,
+charset, nama lampiran, dan hasil DKIM / SPF / DMARC. KV menyimpan dua hal terpisah supaya daftar ringan:
+- `inbox:<alamat>`: daftar ringan (pengirim, subjek, kategori, kode OTP, cuplikan).
+- `msg:<alamat>:<id>`: isi lengkap (teks, HTML, tautan, lampiran). Teks dibatasi `isi pesan` KB, HTML 4x batas itu.
+
+API publik: `GET /api/inbox`, `GET /api/message?id=`, `POST /api/delete?id=`, `POST /api/clear`. Pesan format lama tetap terbaca (diurai saat dibaca).
+HTML email tampil di iframe `sandbox` tanpa skrip dengan CSP ketat; gambar jarak jauh diblokir sampai pengguna menekan **Show images**.
+
 ## Bagian
 - `src/index.ts`: Worker. `email()` menyimpan pesan; `fetch()` melayani `/api/inbox`, `/api/clear` (publik) dan `POST /admin` (khusus Pemilik).
 - `public/` (salinan di `frontend/`): halaman web. Satu panel dengan filter kategori, kode OTP satu ketukan, meter batas.

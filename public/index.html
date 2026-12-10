@@ -49,6 +49,7 @@
 
   <section class="mail" id="mail">
     <aside class="list" aria-label="Inbox">
+      <div class="find"><input id="q" type="search" placeholder="Search sender or subject" aria-label="Search inbox" autocomplete="off" spellcheck="false"></div>
       <div class="chips" id="chips" role="group" aria-label="Filter by type">
         <button class="on" data-c="" type="button">All <b>0</b></button>
         <button data-c="otp" type="button">Codes <b>0</b></button>
@@ -63,7 +64,7 @@
       <div class="empty" id="vEmpty">
         <div>
           <p><b>Select an email to read it</b></p>
-          <p>The inbox refreshes every 10 seconds.</p>
+          <p>The inbox refreshes every 10 seconds. Codes and verification links are picked out for you.</p>
           <p class="warn">Do not use for banking or sensitive accounts.</p>
         </div>
       </div>
@@ -79,16 +80,38 @@
           <div><b id="vFrom"></b><small id="vMeta"></small></div>
           <span class="tag" id="vTag"></span>
         </div>
+        <p class="trust" id="vTrust" hidden></p>
         <div class="codebox" id="vOtpBox" hidden>
           <div><small>Verification code</small><code id="vOtpCode"></code></div>
           <button id="vOtp" class="btn p" type="button">Copy code</button>
         </div>
-        <a class="btn p go" id="vGo" href="#" target="_blank" rel="noopener noreferrer nofollow" hidden>Open verification link</a>
-        <pre id="vText"></pre>
+        <div class="goRow" id="vGoRow" hidden>
+          <a class="btn p go" id="vGo" href="#" target="_blank" rel="noopener noreferrer nofollow"></a>
+          <button class="btn" id="vGoCopy" type="button" aria-label="Copy link">Copy link</button>
+        </div>
+        <div class="seg" id="vSeg" role="tablist" aria-label="Message view" hidden>
+          <button type="button" role="tab" data-v="rich" class="on">Message</button>
+          <button type="button" role="tab" data-v="text">Plain text</button>
+        </div>
+        <div class="skel" id="vLoad" hidden><i></i><i></i><i></i><i></i></div>
+        <div class="err" id="vErr" hidden><p id="vErrT"></p><button class="btn" id="vRetry" type="button">Try again</button></div>
+        <div class="imgbar" id="vImgBar" hidden><span>Remote images are blocked so the sender cannot tell you opened this email.</span><button class="btn" id="vImgOn" type="button">Show images</button></div>
+        <div class="paper" id="vPaper" hidden><iframe id="vFrame" title="Email content" sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox" referrerpolicy="no-referrer"></iframe></div>
+        <pre id="vText" hidden></pre>
+        <p class="cut" id="vCut" hidden>This message was long, so the end was shortened.</p>
         <div class="lk" id="vLinksWrap" hidden>
           <h3>Links in this email</h3>
           <div id="vLinks"></div>
         </div>
+        <div class="lk" id="vAttWrap" hidden>
+          <h3>Attachments</h3>
+          <ul class="atts" id="vAtts"></ul>
+          <p class="note">Attachments are not stored by Temp Mail, so they cannot be downloaded.</p>
+        </div>
+        <details class="dt" id="vDetails">
+          <summary>Message details</summary>
+          <dl id="vDl"></dl>
+        </details>
       </div>
     </article>
   </section>

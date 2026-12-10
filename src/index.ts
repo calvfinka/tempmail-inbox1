@@ -2,6 +2,8 @@
    - email():  simpan email masuk ke KV, beri kategori, patuhi batas & daftar blokir
    - fetch():  API publik (/api/inbox, /api/clear) + API admin (POST /admin, khusus Pemilik) + halaman statis */
 
+import { binStr, decodeWords, extractCode, parseEmail, type Att, type Link, type Parsed } from "./mime";
+
 export interface Env {
   TEMPMAIL_KV: KVNamespace;
   ASSETS: Fetcher;
@@ -12,6 +14,35 @@ export interface Env {
 }
 
 export type Cat = "otp" | "verify" | "promo" | "other";
+
+/* Entri ringan di daftar kotak masuk (inbox:<alamat>) */
+export interface Entry {
+  v: 3;
+  id: string;
+  from: string; // alamat pengirim (header From)
+  name: string; // nama tampilan pengirim
+  to: string;
+  subject: string;
+  cat: Cat;
+  at: number;
+  code: string;
+  snip: string;
+  att: number;
+  html: boolean;
+}
+/* Isi pesan lengkap (msg:<alamat>:<id>) */
+export interface Body {
+  text: string;
+  html: string;
+  links: Link[];
+  atts: Att[];
+  auth: Parsed["auth"];
+  to: string;
+  date: string;
+  replyTo: string;
+  size: number;
+  cut: boolean;
+}
 
 export interface Settings {
   enabled: boolean;
@@ -129,6 +160,64 @@ async function bump(env: Env, field: Cat | "blocked"): Promise<void> {
   } catch (_) {}
 }
 
+/* ---------- pesan ---------- */
+const ID_RE = /^[a-z0-9]{3,24}$/;
+const snipOf = (t: string): string => t.replace(/\s+/g, " ").trim().slice(0, 140);
+
+function safeParse(raw: string): Parsed {
+  try {
+    return parseEmail(raw);
+  } catch (_) {
+    const i = raw.search(/\r?\n\r?\n/);
+    return { subject: "", name: "", addr: "", to: "", date: "", replyTo: "", text: (i < 0 ? raw : raw.slice(i)).trim().slice(0, 20000), html: "", links: [], atts: [], auth: { dkim: "", spf: "", dmarc: "" } };
+  }
+}
+
+function makeEntry(p: Parsed, o: { id: string; at: number; to: string; envFrom: string; subject: string; cat: Cat }): Entry {
+  return {
+    v: 3,
+    id: o.id,
+    from: p.addr || o.envFrom,
+    name: p.name || (p.addr || o.envFrom).split("@")[0],
+    to: o.to,
+    subject: o.subject,
+    cat: o.cat,
+    at: o.at,
+    code: extractCode(o.subject, p.text, o.cat === "otp"),
+    snip: snipOf(p.text),
+    att: p.atts.length,
+    html: !!p.html,
+  };
+}
+
+function makeBody(p: Parsed, size: number, cap: { text: number; html: number }): Body {
+  const cut = p.text.length > cap.text || p.html.length > cap.html;
+  return { text: p.text.slice(0, cap.text), html: p.html.slice(0, cap.html), links: p.links, atts: p.atts, auth: p.auth, to: p.to, date: p.date, replyTo: p.replyTo, size, cut };
+}
+
+/* Pesan lama (sebelum v3) menyimpan email mentah di field "text". Ubah saat dibaca. */
+function upgrade(x: Record<string, unknown>): { entry: Entry; parsed: Parsed } {
+  const p = safeParse(String(x.text || ""));
+  const subject = p.subject || decodeWords(String(x.subject || "")) || "No Subject";
+  const cat = (["otp", "verify", "promo", "other"].indexOf(String(x.cat)) > -1 ? x.cat : classify(subject, p.text)) as Cat;
+  return { entry: makeEntry(p, { id: String(x.id), at: Number(x.at) || 0, to: String(x.to || ""), envFrom: String(x.from || ""), subject, cat }), parsed: p };
+}
+
+async function readIndex(env: Env, e: string): Promise<Array<Record<string, unknown>>> {
+  try {
+    const a = JSON.parse((await env.TEMPMAIL_KV.get("inbox:" + e)) || "[]");
+    return Array.isArray(a) ? a : [];
+  } catch (_) {
+    return [];
+  }
+}
+
+async function wipe(env: Env, e: string): Promise<void> {
+  const all = await readIndex(env, e);
+  await Promise.all(all.map((x) => env.TEMPMAIL_KV.delete("msg:" + e + ":" + String(x.id))));
+  await env.TEMPMAIL_KV.delete("inbox:" + e);
+}
+
 /* ---------- admin ---------- */
 async function isOwner(req: Request, env: Env): Promise<boolean> {
   const auth = req.headers.get("authorization") || "";
@@ -189,7 +278,7 @@ async function admin(req: Request, env: Env): Promise<Response> {
     case "hapus": {
       const e = String(b.email || "").trim().toLowerCase();
       if (!e.endsWith("@" + env.MAIL_DOMAIN)) return reply({ error: "Alamat tidak dikenal." }, 400);
-      await env.TEMPMAIL_KV.delete("inbox:" + e);
+      await wipe(env, e);
       return reply({ ok: true });
     }
     case "atur_simpan": {
@@ -217,22 +306,33 @@ export default {
       return m.setReject("Pengirim diblokir.");
     }
 
-    const sub = m.headers.get("subject") || "No Subject";
-    const raw = await new Response(m.raw).text();
-    const cat = classify(sub, raw);
-    const key = "inbox:" + to;
+    const buf = new Uint8Array(await new Response(m.raw).arrayBuffer());
+    const p = safeParse(binStr(buf));
+    // cek juga alamat di header From (alamat amplop sering berupa alamat bounce)
+    if (p.addr && p.addr !== m.from.toLowerCase() && isBlocked(p.addr, cfg.blocked)) {
+      await bump(env, "blocked");
+      return m.setReject("Pengirim diblokir.");
+    }
 
-    let old: Array<Record<string, unknown>> = [];
-    try {
-      old = JSON.parse((await env.TEMPMAIL_KV.get(key)) || "[]");
-    } catch (_) {}
+    const sub = p.subject || decodeWords(m.headers.get("subject") || "") || "No Subject";
+    const cat = classify(sub, p.text);
     const at = Date.now();
-    old.unshift({ id: at.toString(36), from: m.from, to, subject: sub, text: raw.slice(0, cfg.maxBodyKB * 1000), cat, at });
-    old = old.slice(0, cfg.maxPerInbox);
+    const id = at.toString(36) + Math.random().toString(36).slice(2, 5);
+    const key = "inbox:" + to;
+    const ttl = cfg.ttlHours * 3600;
 
-    await env.TEMPMAIL_KV.put(key, JSON.stringify(old), {
-      expirationTtl: cfg.ttlHours * 3600,
-      metadata: { n: old.length, last: at, from: String(m.from).slice(0, 120), cat },
+    // isi lengkap disimpan terpisah supaya daftar kotak masuk tetap ringan
+    const body = makeBody(p, buf.length, { text: cfg.maxBodyKB * 1000, html: cfg.maxBodyKB * 4000 });
+    await env.TEMPMAIL_KV.put("msg:" + to + ":" + id, JSON.stringify(body), { expirationTtl: ttl });
+
+    const old = await readIndex(env, to);
+    const list: Array<Record<string, unknown>> = [makeEntry(p, { id, at, to, envFrom: m.from, subject: sub, cat }) as unknown as Record<string, unknown>, ...old];
+    const keep = list.slice(0, cfg.maxPerInbox);
+    await Promise.all(list.slice(cfg.maxPerInbox).map((x) => env.TEMPMAIL_KV.delete("msg:" + to + ":" + String(x.id))));
+
+    await env.TEMPMAIL_KV.put(key, JSON.stringify(keep), {
+      expirationTtl: ttl,
+      metadata: { n: keep.length, last: at, from: String(p.addr || m.from).slice(0, 120), cat },
     });
     await bump(env, cat);
   },
@@ -262,12 +362,28 @@ export default {
       const cfg = await getSettings(env);
 
       if (u.pathname === "/api/clear" && req.method === "POST") {
-        await env.TEMPMAIL_KV.delete("inbox:" + e);
+        await wipe(env, e);
+        return json({ ok: true }, 200, CORS_PUBLIC);
+      }
+      if (u.pathname === "/api/delete" && req.method === "POST") {
+        const id = u.searchParams.get("id") || "";
+        if (!ID_RE.test(id)) return json({ error: "need ?id=" }, 400, CORS_PUBLIC);
+        const all = await readIndex(env, e);
+        const rest = all.filter((x) => String(x.id) !== id);
+        await env.TEMPMAIL_KV.delete("msg:" + e + ":" + id);
+        if (!rest.length) await env.TEMPMAIL_KV.delete("inbox:" + e);
+        else if (rest.length !== all.length) {
+          const last = Math.max(...rest.map((x) => Number(x.at) || 0));
+          await env.TEMPMAIL_KV.put("inbox:" + e, JSON.stringify(rest), { expirationTtl: cfg.ttlHours * 3600, metadata: { n: rest.length, last, from: String(rest[0].from || "").slice(0, 120), cat: String(rest[0].cat || "other") } });
+        }
         return json({ ok: true }, 200, CORS_PUBLIC);
       }
       if (u.pathname === "/api/inbox") {
-        const d = (await env.TEMPMAIL_KV.get("inbox:" + e)) || "[]";
-        return new Response(d, {
+        const oldest = Date.now() - cfg.ttlHours * 3600 * 1000;
+        const out = (await readIndex(env, e))
+          .filter((x) => Number(x.at) > oldest)
+          .map((x) => (x.v === 3 ? x : (upgrade(x).entry as unknown as Record<string, unknown>)));
+        return new Response(JSON.stringify(out), {
           headers: {
             "Content-Type": "application/json",
             "Cache-Control": "no-store",
@@ -276,6 +392,19 @@ export default {
             ...CORS_PUBLIC,
           },
         });
+      }
+      if (u.pathname === "/api/message") {
+        const id = u.searchParams.get("id") || "";
+        if (!ID_RE.test(id)) return json({ error: "need ?id=" }, 400, CORS_PUBLIC);
+        const raw = await env.TEMPMAIL_KV.get("msg:" + e + ":" + id);
+        if (raw) return new Response(raw, { headers: { "Content-Type": "application/json", "Cache-Control": "no-store", ...CORS_PUBLIC } });
+        // pesan lama: isi mentah masih ada di indeks
+        const legacy = (await readIndex(env, e)).find((x) => String(x.id) === id && x.v !== 3);
+        if (legacy) {
+          const { parsed } = upgrade(legacy);
+          return json(makeBody(parsed, String(legacy.text || "").length, { text: cfg.maxBodyKB * 1000, html: cfg.maxBodyKB * 4000 }), 200, CORS_PUBLIC);
+        }
+        return json({ error: "expired" }, 404, CORS_PUBLIC);
       }
       return json({ error: "not found" }, 404, CORS_PUBLIC);
     }
