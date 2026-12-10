@@ -38,3 +38,15 @@ Lampiran base64 sampai 1 MB per berkas (maks. 5 berkas, total sekitar 2 MB per e
 
 ## Polling
 `app.js` memeriksa kotak masuk secara adaptif: tiap ~10 detik selama 3 menit sejak aktivitas terakhir atau email baru, ~20 detik sampai menit ke-10, ~45 detik sampai menit ke-20, lalu berhenti (tekan Refresh atau sentuh halaman untuk lanjut). Tab yang tersembunyi tidak polling dan langsung memeriksa saat dibuka lagi. Saat gagal, jeda naik bertahap sampai 60 detik. Konstanta ada di bagian atas `public/app.js` (`POLL`, `T_FAST`, `T_MID`, `T_STOP`).
+
+## Pembatas laju (rate limiting)
+Binding `ratelimits` di `wrangler.jsonc` (batas dihitung per lokasi Cloudflare, per 60 detik):
+
+| Binding | Batas | Kunci | Dipakai untuk |
+|---|---|---|---|
+| `RL_IP` | 120 | IP | semua `/api/*` dan `/admin` |
+| `RL_ADDR` | 60 | alamat email | baca kotak, pesan, lampiran |
+| `RL_WRITE` | 20 | IP | `POST` hapus / kosongkan |
+| `RL_MAIL` | 30 | alamat penerima | email masuk (ditolak dengan pesan, tidak disimpan) |
+
+Bila terlampaui, API membalas `429` dengan header `Retry-After: 30`, dan `app.js` memperlambat polling. Bila binding tidak ada atau error, permintaan diizinkan (fail open). Angka bisa diubah di `wrangler.jsonc`.

@@ -197,6 +197,7 @@ function fetchBody(m) {
   fetch(q("message", "&id=" + encodeURIComponent(m.id)), { cache: "no-store" })
     .then(function (r) {
       if (r.status === 404) { var e = new Error("gone"); e.gone = true; throw e; }
+      if (r.status === 429) { var e2 = new Error("limited"); e2.limited = true; throw e2; }
       if (!r.ok) throw new Error("bad status");
       return r.json();
     })
@@ -207,7 +208,7 @@ function fetchBody(m) {
     .catch(function (e) {
       if (!cur || cur.at !== m.at) return;
       $("vLoad").hidden = true; $("vErr").hidden = false;
-      $("vErrT").textContent = e.gone ? "This message has expired or was deleted." : "Could not load this message. Check your connection and try again.";
+      $("vErrT").textContent = e.gone ? "This message has expired or was deleted." : e.limited ? "Too many requests. Please wait a moment and try again." : "Could not load this message. Check your connection and try again.";
       $("vRetry").hidden = !!e.gone;
     });
 }
@@ -388,6 +389,7 @@ function load() {
   setStat("Checking…");
   fetch(q("inbox"), { cache: "no-store" })
     .then(function (r) {
+      if (r.status === 429) { var le = new Error("limited"); le.limited = true; throw le; }
       if (!r.ok) throw new Error("bad status");
       var l = +r.headers.get("X-Limit-Max"), t = +r.headers.get("X-Ttl-Hours");
       if (l > 0) LIMIT = l; if (t > 0) TTL = t;
@@ -407,7 +409,11 @@ function load() {
       setStat("Updated " + new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" }));
       renderList();
     })
-    .catch(function () { fails = Math.min(fails + 1, 4); setStat("Can't reach inbox. Retrying…"); })
+    .catch(function (err) {
+      var lim = !!(err && err.limited);
+      fails = lim ? 4 : Math.min(fails + 1, 4);
+      setStat(lim ? "Too many requests. Slowing down…" : "Can't reach inbox. Retrying…");
+    })
     .then(function () { busy = false; tick(); });
 }
 function announce() {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { classify, cleanSettings, DEFAULTS, dispositionOf } from "../src/index";
+import { allowed, classify, cleanSettings, DEFAULTS, dispositionOf, type Limiter } from "../src/index";
 
 describe("classify", () => {
 	it("mengenali kode OTP", () => {
@@ -34,5 +34,19 @@ describe("dispositionOf", () => {
     expect(h).not.toMatch(/[\r\n]/);
     expect(h).toContain("attachment;");
     expect(h).not.toContain("/");
+  });
+});
+
+describe("allowed (pembatas laju)", () => {
+  const mk = (r: () => Promise<{ success: boolean }>): Limiter => ({ limit: r });
+  it("tanpa binding: izinkan", async () => {
+    expect(await allowed(undefined, "k")).toBe(true);
+  });
+  it("mengikuti hasil pembatas", async () => {
+    expect(await allowed(mk(async () => ({ success: true })), "k")).toBe(true);
+    expect(await allowed(mk(async () => ({ success: false })), "k")).toBe(false);
+  });
+  it("bila pembatas error: izinkan", async () => {
+    expect(await allowed(mk(async () => { throw new Error("x"); }), "k")).toBe(true);
   });
 });

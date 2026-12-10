@@ -11,6 +11,14 @@ export interface Env {
   ADMIN_ORIGIN: string;
   SUPABASE_URL: string;
   SUPABASE_ANON_KEY: string;
+  // Pembatas laju (opsional: bila binding tidak ada, pembatasan dilewati)
+  RL_IP?: Limiter; // semua /api dan /admin, per IP
+  RL_ADDR?: Limiter; // baca kotak/pesan/lampiran, per alamat email
+  RL_WRITE?: Limiter; // hapus / kosongkan, per IP
+  RL_MAIL?: Limiter; // email masuk, per alamat penerima
+}
+export interface Limiter {
+  limit(o: { key: string }): Promise<{ success: boolean }>;
 }
 
 export type Cat = "otp" | "verify" | "promo" | "other";
@@ -117,7 +125,7 @@ const CORS_PUBLIC: Record<string, string> = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
   "Access-Control-Allow-Headers": "Content-Type",
-  "Access-Control-Expose-Headers": "X-Limit-Max, X-Ttl-Hours",
+  "Access-Control-Expose-Headers": "X-Limit-Max, X-Ttl-Hours, Retry-After",
 };
 
 const json = (data: unknown, status = 200, extra: Record<string, string> = {}): Response =>
@@ -125,6 +133,19 @@ const json = (data: unknown, status = 200, extra: Record<string, string> = {}): 
     status,
     headers: { "Content-Type": "application/json", "Cache-Control": "no-store", ...extra },
   });
+
+const ip = (req: Request): string => req.headers.get("cf-connecting-ip") || "anon";
+
+/* Pembatas laju. Bila binding tidak ada atau gagal, izinkan (fail open) agar layanan tidak ikut mati. */
+export async function allowed(l: Limiter | undefined, key: string): Promise<boolean> {
+  if (!l) return true;
+  try {
+    return (await l.limit({ key })).success;
+  } catch (_) {
+    return true;
+  }
+}
+const tooMany = (extra: Record<string, string> = CORS_PUBLIC): Response => json({ error: "rate_limited" }, 429, { ...extra, "Retry-After": "30" });
 
 const day = (t = Date.now()): string => new Date(t).toISOString().slice(0, 10);
 
@@ -309,6 +330,7 @@ async function admin(req: Request, env: Env): Promise<Response> {
 /* ---------- handler ---------- */
 export default {
   async email(m: ForwardableEmailMessage, env: Env): Promise<void> {
+    if (!(await allowed(env.RL_MAIL, m.to.toLowerCase()))) return m.setReject("Terlalu banyak email ke alamat ini. Coba lagi nanti.");
     const cfg = await getSettings(env);
     const to = m.to.toLowerCase();
     const local = to.split("@")[0];
@@ -367,13 +389,17 @@ export default {
           },
         });
       if (req.method !== "POST") return json({ error: "tidak diizinkan" }, 405);
+      if (!(await allowed(env.RL_IP, ip(req)))) return tooMany({ "Access-Control-Allow-Origin": env.ADMIN_ORIGIN, Vary: "Origin" });
       return admin(req, env);
     }
 
     if (u.pathname.startsWith("/api/")) {
       if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS_PUBLIC });
+      if (!(await allowed(env.RL_IP, ip(req)))) return tooMany();
       const e = (u.searchParams.get("email") || "").trim().toLowerCase();
       if (!e || !e.endsWith("@" + env.MAIL_DOMAIN) || e.length > 80) return json({ error: "need ?email=" }, 400, CORS_PUBLIC);
+      if (!(await allowed(env.RL_ADDR, e))) return tooMany();
+      if (req.method === "POST" && !(await allowed(env.RL_WRITE, ip(req)))) return tooMany();
       const cfg = await getSettings(env);
 
       if (u.pathname === "/api/clear" && req.method === "POST") {
