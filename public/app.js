@@ -27,7 +27,7 @@ if (window.TM) window.TM.init();
 function unsubTxt(n) { return n === 1 ? T("unsub_one") : T("unsub_many", { n: n }); }
 var st = { local: "", dom: DOMAIN, cut: 0, hid: [], read: [] };
 var mails = [], sel = null, shown = null, busy = false, timer = null, filt = "", query = "", LIMIT = 20, TTL = 24;
-var bodies = {}, known = null, imgOK = false, viewMode = "rich", cur = null, curBody = null, fitT = null;
+var freshAt = {}, bodies = {}, known = null, imgOK = false, viewMode = "rich", cur = null, curBody = null, fitT = null;
 
 /* ---------- state ---------- */
 function save() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }
@@ -43,7 +43,7 @@ function restore() {
 }
 function addr() { return st.local + "@" + st.dom; }
 function rnd() {
-  var c = "abcdefghjkmnpqrstuvwxyz23456789", a = new Uint8Array(10), s = "";
+  var c = "abcdefghjkmnpqrstuvwxyz23456789", a = new Uint8Array(12), s = "";
   (window.crypto || window.msCrypto).getRandomValues(a);
   for (var i = 0; i < a.length; i++) s += c[a[i] % c.length];
   return s;
@@ -140,15 +140,29 @@ function renderList() {
   });
   ul.textContent = "";
   if (!vis.length) {
-    var li = el("li", "none");
     var empty = !all.length;
-    li.appendChild(el("b", "", empty ? T("wait_t") : T("nomatch_t")));
-    li.appendChild(document.createTextNode(empty ? T("wait_p", { a: addr() }) : T("nomatch_p")));
+    var li = el("li", "none" + (empty ? " wait" : ""));
+    if (empty) {
+      li.appendChild(el("span", "pulse"));
+      li.appendChild(el("b", "", T("wait_t")));
+      li.appendChild(el("p", "", T("wait_p", { a: addr() })));
+      li.appendChild(el("div", "tip", T("tip1")));
+      li.appendChild(el("div", "tip", T("tip2")));
+      if (DOMAINS.length > 1) li.appendChild(el("div", "tip", T("tip3")));
+      var ac = el("div", "acts");
+      var b1 = el("button", "btn p", T("copy_addr")); b1.type = "button"; b1.onclick = function () { copy(addr(), T("t_addr")); };
+      ac.appendChild(b1);
+      if (DOMAINS.length > 1) { var b2 = el("button", "btn", T("try_dom")); b2.type = "button"; b2.onclick = nextDomain; ac.appendChild(b2); }
+      li.appendChild(ac);
+    } else {
+      li.appendChild(el("b", "", T("nomatch_t")));
+      li.appendChild(document.createTextNode(T("nomatch_p")));
+    }
     ul.appendChild(li);
   }
   vis.forEach(function (m) {
     var li = el("li");
-    var btn = el("button", "item" + (m.at === sel ? " on" : "") + (st.read.indexOf(m.at) < 0 ? " unread" : ""));
+    var btn = el("button", "item" + (m.at === sel ? " on" : "") + (freshAt[m.id] && Date.now() - freshAt[m.id] < 8000 ? " fresh" : "") + (st.read.indexOf(m.at) < 0 ? " unread" : ""));
     btn.type = "button";
     btn.appendChild(avatar(m.name));
     var box = el("div", "im");
@@ -383,6 +397,36 @@ function paintAddr() {
   var o = $("addr"); o.textContent = "";
   o.appendChild(document.createTextNode(st.local));
   o.appendChild(el("span", "", "@" + st.dom));
+  paintSec(); paintDoms();
+}
+function paintDoms() {
+  var box = $("doms");
+  if (DOMAINS.length < 2) { box.hidden = true; return; }
+  box.hidden = false;
+  var w = $("domBtns"); w.textContent = "";
+  DOMAINS.forEach(function (d) {
+    var b = el("button", "dchip" + (d === st.dom ? " on" : ""), "@" + d);
+    b.type = "button"; b.setAttribute("aria-pressed", d === st.dom ? "true" : "false");
+    b.onclick = function () { if (d !== st.dom) { setAddr(st.local, d); toast(T("t_dom", { d: d })); } };
+    w.appendChild(b);
+  });
+}
+function nextDomain() {
+  var i = DOMAINS.indexOf(st.dom), d = DOMAINS[(i + 1) % DOMAINS.length];
+  setAddr(st.local, d); toast(T("t_dom", { d: d }));
+}
+/* Kekuatan alamat: inbox bersifat publik, jadi nama yang mudah ditebak berarti kode OTP bisa dibaca orang lain. */
+function strength(v) {
+  if (v.length < 10) return 0;
+  if (v.length >= 12 && /[a-z]/.test(v) && /[0-9]/.test(v)) return 2;
+  return 1;
+}
+var SEC_KEY = ["sec_weak", "sec_fair", "sec_strong"], SEC_CLS = ["bad", "mid", "ok"];
+function paintSec() {
+  var lv = strength(st.local), p = $("sec");
+  p.hidden = false; p.className = "sec " + SEC_CLS[lv];
+  $("secTxt").textContent = T(SEC_KEY[lv]);
+  $("weak").hidden = lv !== 0;
 }
 function setAddr(local, dom) {
   st = { local: local, dom: dom || st.dom || DOMAIN, cut: 0, hid: [], read: [] };
@@ -463,7 +507,12 @@ function announce() {
   var vis = visible();
   if (known === null) { known = {}; vis.forEach(function (m) { known[m.id] = 1; }); return; }
   var fresh = vis.filter(function (m) { return !known[m.id]; });
-  fresh.forEach(function (m) { known[m.id] = 1; });
+  fresh.forEach(function (m) { known[m.id] = 1; freshAt[m.id] = Date.now(); });
+  // satu email baru berisi kode OTP dan belum ada yang dibuka: langsung tampilkan kodenya
+  if (fresh.length === 1 && fresh[0].code && sel === null && !document.hidden) {
+    sel = fresh[0].at; shown = null;
+    if (st.read.indexOf(sel) < 0) { st.read.push(sel); if (st.read.length > 100) st.read.shift(); save(); }
+  }
   if (fresh.length) { lastAct = Date.now(); notify(); }
   if (fresh.length) toast(fresh.length === 1 ? T("new_from", { name: fresh[0].name }) + (fresh[0].code ? T("new_code", { c: fresh[0].code }) : "") : T("new_n", { n: fresh.length }));
 }
@@ -493,6 +542,16 @@ function wake() {
 
 /* ---------- events ---------- */
 $("bCopy").onclick = function () { copy(addr(), T("t_addr")); };
+$("vCopyAddr").onclick = function () { copy(addr(), T("t_addr")); };
+$("bSecure").onclick = function () { setAddr(rnd()); toast(T("t_new")); };
+if ($("bMenu")) $("bMenu").onclick = function () {
+  var o = !document.querySelector(".top").classList.contains("nav-open");
+  document.querySelector(".top").classList.toggle("nav-open", o); this.setAttribute("aria-expanded", o);
+};
+$("bMore").onclick = function () {
+  var o = !$("tools").classList.contains("open");
+  $("tools").classList.toggle("open", o); this.setAttribute("aria-expanded", o);
+};
 $("bNew").onclick = function () { setAddr(rnd()); toast(T("t_new")); };
 $("bRefresh").onclick = function () { load(); };
 $("bAlert").onclick = function () {
@@ -554,7 +613,7 @@ function loadDomains() {
     if (!c || !Array.isArray(c.domains) || !c.domains.length) return;
     var d = c.domains.filter(function (x) { return typeof x === "string" && DOM_RE.test(x); });
     if (!d.length) return;
-    DOMAINS = d; DOMAIN = d[0];
+    DOMAINS = d; DOMAIN = d[0]; paintDoms(); renderList();
     if (st.local && DOMAINS.indexOf(st.dom) < 0) { st.dom = DOMAIN; save(); setAddr(rnd(), DOMAIN); }
   }).catch(function () {});
 }
@@ -564,15 +623,26 @@ $("bChange").onclick = function () {
     if (NAME_RE.test(v)) setAddr(v); else if (v) toast(T("t_invalid"));
     return;
   }
-  $("dlgName").value = ""; $("dlgErr").textContent = "";
+  $("dlgName").value = ""; $("dlgErr").textContent = ""; weakAck = false; paintDlgStr(); paintOk();
   paintDomPick();
   dlg.showModal(); $("dlgName").focus();
 };
+var weakAck = false;
+function paintOk() { $("dlgOk").textContent = T(weakAck ? "use_anyway" : "use_addr"); }
+function paintDlgStr() {
+  var v = $("dlgName").value.trim().toLowerCase(), o = $("dlgStr");
+  if (!v) { o.textContent = ""; o.className = "str"; return; }
+  var lv = NAME_RE.test(v) ? strength(v) : 0;
+  o.textContent = T(SEC_KEY[lv]); o.className = "str " + SEC_CLS[lv];
+}
+$("dlgName").oninput = function () { weakAck = false; $("dlgErr").textContent = ""; paintDlgStr(); paintOk(); };
+$("dlgRand").onclick = function () { $("dlgName").value = rnd(); weakAck = false; $("dlgErr").textContent = ""; paintDlgStr(); paintOk(); };
 $("dlgCancel").onclick = function () { dlg.close(); };
 $("dlgForm").onsubmit = function (e) {
   e.preventDefault();
   var v = $("dlgName").value.trim().toLowerCase();
   if (!NAME_RE.test(v)) { $("dlgErr").textContent = T("err_name"); return; }
+  if (strength(v) === 0 && !weakAck) { weakAck = true; $("dlgErr").textContent = T("weak_warn"); paintOk(); return; }
   var pick = $("dlgDom"), dom = (!pick.hidden && DOMAINS.indexOf(pick.value) > -1) ? pick.value : st.dom;
   dlg.close(); setAddr(v, dom); toast(T("t_changed"));
 };
@@ -607,7 +677,7 @@ if ("serviceWorker" in navigator && ORIGIN === "") {
 }
 
 /* ---------- ganti bahasa ---------- */
-if (window.TM) window.TM.onChange = function () { paintAlert(); shown = null; renderList(); load(); };
+if (window.TM) window.TM.onChange = function () { paintAlert(); paintSec(); paintDoms(); paintDlgStr(); paintOk(); shown = null; renderList(); load(); };
 
 /* ---------- start ---------- */
 setStat(T("stat_none"));

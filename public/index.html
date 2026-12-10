@@ -41,6 +41,7 @@
       <output id="addr" aria-live="polite">Generating…</output>
       <button id="bCopy" class="btn p" type="button" data-i18n="copy">Copy</button>
     </div>
+    <div class="doms" id="doms" hidden><span class="dl" data-i18n="dom_label">Domain</span><div id="domBtns" role="group" data-i18n-aria="dom_aria" aria-label="Email domain"></div></div>
     <p class="sec" id="sec" hidden><span class="dot"></span><span id="secTxt"></span></p>
     <div class="weak" id="weak" role="alert" hidden><span data-i18n="weak_msg">This name is short and easy to guess. Anyone who guesses it can read your codes.</span><button id="bSecure" class="btn p" type="button" data-i18n="use_secure">Use a secure address</button></div>
     <div class="tools" id="tools">
@@ -82,6 +83,7 @@
           <p><b data-i18n="empty_t">Select an email to read it</b></p>
           <p data-i18n="empty_p">The inbox refreshes every 10 seconds. Codes and verification links are picked out for you.</p>
           <p class="warn" data-i18n="empty_warn">Do not use for banking or sensitive accounts.</p>
+          <p><button id="vCopyAddr" class="btn p" type="button" data-i18n="copy_addr">Copy address</button></p>
         </div>
       </div>
       <div class="msg" id="vBody" hidden>

@@ -6,6 +6,13 @@ var KEY = "tm_lang_v1";
 
 var D = {};
 D.en = {
+  copy_addr: "Copy address", dom_label: "Domain", dom_aria: "Email domain", try_dom: "Try another domain", t_dom: "Domain changed to @{d}",
+  tip1: "Paste the address into the signup form, then request the code.", tip2: "The inbox refreshes by itself. No need to reload.",
+  tip3: "No code after a minute? Some sites block certain domains. Try another domain above.",
+  btn_more: "More", menu_aria: "Menu", rand: "Random secure name", use_secure: "Use a secure address", use_anyway: "Use anyway",
+  sec_weak: "Easy to guess", sec_fair: "Fairly secure", sec_strong: "Secure address",
+  weak_msg: "This name is short and easy to guess. Anyone who guesses it can read your codes.",
+  weak_warn: "Too easy to guess: anyone could read the codes sent here. Press Random for a secure name, or Use anyway to continue.",
   nav_guides: "Guides", nav_about: "About", nav_privacy: "Privacy", foot_privacy: "Privacy Policy", foot_contact: "Contact",
   foot_warn: "Do not use for banking / sensitive accounts.",
   lang_aria: "Language",
@@ -44,6 +51,13 @@ D.en = {
   err_name: "Use 3-30 characters: a-z, 0-9, dot, dash or underscore. Start and end with a letter or number.", t_changed: "Address changed"
 };
 D.id = {
+  copy_addr: "Salin alamat", dom_label: "Domain", dom_aria: "Domain email", try_dom: "Coba domain lain", t_dom: "Domain diganti ke @{d}",
+  tip1: "Tempel alamat ke formulir pendaftaran, lalu minta kodenya.", tip2: "Kotak masuk menyegarkan diri sendiri. Tidak perlu muat ulang.",
+  tip3: "Kode belum masuk setelah semenit? Sebagian situs memblokir domain tertentu. Coba domain lain di atas.",
+  btn_more: "Lainnya", menu_aria: "Menu", rand: "Nama acak yang aman", use_secure: "Pakai alamat aman", use_anyway: "Tetap pakai",
+  sec_weak: "Mudah ditebak", sec_fair: "Cukup aman", sec_strong: "Alamat aman",
+  weak_msg: "Nama ini pendek dan mudah ditebak. Siapa pun yang menebaknya bisa membaca kode Anda.",
+  weak_warn: "Terlalu mudah ditebak: orang lain bisa membaca kode yang masuk ke sini. Tekan Acak untuk nama aman, atau Tetap pakai untuk melanjutkan.",
   nav_guides: "Panduan", nav_about: "Tentang", nav_privacy: "Privasi", foot_privacy: "Kebijakan Privasi", foot_contact: "Kontak",
   foot_warn: "Jangan dipakai untuk akun bank / akun sensitif.",
   lang_aria: "Bahasa",
