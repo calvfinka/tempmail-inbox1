@@ -52,7 +52,7 @@ describe("parseEmail", () => {
 		expect(p.links.find((l) => l.u.includes("unsubscribe"))?.k).toBe(2);
 	});
 	it("mendaftar lampiran tanpa mengunduhnya dan membaca hasil autentikasi", () => {
-		expect(p.atts).toEqual([{ name: "faktúra.pdf", type: "application/pdf", size: 9 }]);
+		expect(p.atts).toEqual([{ name: "faktúra.pdf", type: "application/pdf", size: 9, k: 0 }]);
 		expect(p.auth).toEqual({ dkim: "pass", spf: "pass", dmarc: "pass" });
 	});
 	it("mengubah HTML-saja menjadi teks dan memakai charset yang benar", () => {
