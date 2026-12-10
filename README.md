@@ -71,3 +71,7 @@ Menambah domain baru:
 
 ## Tema (terang / gelap)
 Halaman selalu dibuka dalam mode **terang**; mode gelap hanya aktif bila pengguna menekan tombol bulan/matahari di header (tidak mengikuti pengaturan sistem). Pilihan disimpan di `localStorage` (`tm_theme_v1`) oleh `public/theme.js`, yang dimuat di semua halaman (termasuk Guides, About, Privacy). Warna gelap ada di blok `:root[data-theme="dark"]` pada `style.css`; pratinjau email di mode gelap diredupkan dengan `filter` agar tidak menyilaukan. Header (brand, tombol tema, menu hamburger, navigasi) kini sama di semua halaman.
+
+## Langkah awal dan salin kode dari daftar
+- `#steps` (3 langkah: salin, tempel, kode muncul) tampil di atas kartu alamat hanya saat kotak masuk kosong; hilang otomatis begitu email masuk. Teks lewat kunci i18n `step1`-`step3` (5 bahasa).
+- Pill kode OTP di daftar email bisa diketuk untuk langsung menyalin (tanpa membuka email); kunci i18n `pill_tip`.

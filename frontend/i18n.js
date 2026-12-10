@@ -6,6 +6,7 @@ var KEY = "tm_lang_v1";
 
 var D = {};
 D.en = {
+  step1: "Copy your address", step2: "Paste it into the signup form", step3: "Your code appears here", pill_tip: "Tap to copy code",
   copy_addr: "Copy address", dom_label: "Domain", dom_aria: "Email domain", try_dom: "Try another domain", t_dom: "Domain changed to @{d}",
   tip1: "Paste the address into the signup form, then request the code.", tip2: "The inbox refreshes by itself. No need to reload.",
   tip3: "No code after a minute? Some sites block certain domains. Try another domain above.",
@@ -51,6 +52,7 @@ D.en = {
   err_name: "Use 3-30 characters: a-z, 0-9, dot, dash or underscore. Start and end with a letter or number.", t_changed: "Address changed"
 };
 D.id = {
+  step1: "Salin alamat", step2: "Tempel di form pendaftaran", step3: "Kodenya muncul di sini", pill_tip: "Ketuk untuk salin kode",
   copy_addr: "Salin alamat", dom_label: "Domain", dom_aria: "Domain email", try_dom: "Coba domain lain", t_dom: "Domain diganti ke @{d}",
   tip1: "Tempel alamat ke formulir pendaftaran, lalu minta kodenya.", tip2: "Kotak masuk menyegarkan diri sendiri. Tidak perlu muat ulang.",
   tip3: "Kode belum masuk setelah semenit? Sebagian situs memblokir domain tertentu. Coba domain lain di atas.",
@@ -96,6 +98,7 @@ D.id = {
   err_name: "Pakai 3-30 karakter: a-z, 0-9, titik, tanda hubung, atau garis bawah. Awali dan akhiri dengan huruf atau angka.", t_changed: "Alamat diubah"
 };
 D.es = {
+  step1: "Copia tu dirección", step2: "Pégala en el formulario de registro", step3: "Tu código aparece aquí", pill_tip: "Toca para copiar el código",
   nav_guides: "Guías", nav_about: "Acerca de", nav_privacy: "Privacidad", foot_privacy: "Política de privacidad", foot_contact: "Contacto",
   foot_warn: "No lo uses para cuentas bancarias ni sensibles.",
   lang_aria: "Idioma",
@@ -134,6 +137,7 @@ D.es = {
   err_name: "Usa de 3 a 30 caracteres: a-z, 0-9, punto, guion o guion bajo. Empieza y termina con una letra o un número.", t_changed: "Dirección cambiada"
 };
 D.pt = {
+  step1: "Copie seu endereço", step2: "Cole no formulário de cadastro", step3: "Seu código aparece aqui", pill_tip: "Toque para copiar o código",
   nav_guides: "Guias", nav_about: "Sobre", nav_privacy: "Privacidade", foot_privacy: "Política de Privacidade", foot_contact: "Contato",
   foot_warn: "Não use para contas bancárias nem sensíveis.",
   lang_aria: "Idioma",
@@ -172,6 +176,7 @@ D.pt = {
   err_name: "Use de 3 a 30 caracteres: a-z, 0-9, ponto, hífen ou sublinhado. Comece e termine com uma letra ou número.", t_changed: "Endereço alterado"
 };
 D.hi = {
+  step1: "अपना पता कॉपी करें", step2: "साइन-अप फ़ॉर्म में पेस्ट करें", step3: "आपका कोड यहाँ दिखेगा", pill_tip: "कोड कॉपी करने के लिए टैप करें",
   nav_guides: "गाइड", nav_about: "हमारे बारे में", nav_privacy: "गोपनीयता", foot_privacy: "गोपनीयता नीति", foot_contact: "संपर्क",
   foot_warn: "बैंकिंग या संवेदनशील खातों के लिए उपयोग न करें।",
   lang_aria: "भाषा",

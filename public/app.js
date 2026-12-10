@@ -133,6 +133,7 @@ var CLIP = '<svg viewBox="0 0 24 24"><path d="M21 12.5l-8.6 8.6a5.5 5.5 0 01-7.8
 function renderList() {
   var all = visible(), ul = $("list");
   drawChips(all); drawMeter();
+  var sp = $("steps"); if (sp) sp.hidden = all.length > 0;
   var needle = query.trim().toLowerCase();
   var vis = all.filter(function (m) {
     if (filt && m.cat !== filt) return false;
@@ -146,7 +147,6 @@ function renderList() {
       li.appendChild(el("span", "pulse"));
       li.appendChild(el("b", "", T("wait_t")));
       li.appendChild(el("p", "", T("wait_p", { a: addr() })));
-      li.appendChild(el("div", "tip", T("tip1")));
       li.appendChild(el("div", "tip", T("tip2")));
       if (DOMAINS.length > 1) li.appendChild(el("div", "tip", T("tip3")));
       var ac = el("div", "acts");
@@ -174,7 +174,11 @@ function renderList() {
     box.appendChild(el("div", "sn", m.snip || T("no_prev")));
     var r3 = el("div", "r3");
     r3.appendChild(el("span", "tag " + m.cat, T("cat_" + m.cat)));
-    if (m.code) r3.appendChild(el("span", "pill", m.code));
+    if (m.code) {
+      var pl = el("span", "pill", m.code); pl.title = T("pill_tip");
+      pl.onclick = function (e) { e.stopPropagation(); copy(m.code, T("t_code", { c: m.code })); };
+      r3.appendChild(pl);
+    }
     if (m.att) { var c = el("span", "clip"); c.innerHTML = CLIP; c.appendChild(document.createTextNode(m.att)); r3.appendChild(c); }
     box.appendChild(r3);
     btn.appendChild(box);

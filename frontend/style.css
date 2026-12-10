@@ -292,3 +292,15 @@ dialog.qr .warn{color:var(--er)}
 .lang{min-height:38px}
 .lrow .btn,.imgbar .btn,.rline .btn{min-height:36px}
 :root[data-theme="dark"] .paper{filter:brightness(.86) contrast(1.04)}
+
+/* ===== v3: 3 langkah (hero) + salin kode OTP dari daftar ===== */
+.steps{list-style:none;margin:0 0 12px;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.steps li{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:10px 6px;border:1px solid var(--bd);border-radius:12px;background:var(--sf);font-size:12.5px;line-height:1.35;color:var(--mu)}
+.steps b{width:24px;height:24px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--ac);color:var(--acx);font-size:12.5px}
+@media(min-width:640px){.steps li{flex-direction:row;text-align:left;gap:10px;padding:10px 14px;font-size:13.5px}}
+body.reading .steps{display:none}
+.pill{cursor:copy;display:inline-flex;align-items:center;gap:6px;padding:5px 10px;transition:border-color .15s,transform .1s}
+.pill::after{content:"";width:12px;height:12px;flex:none;background:currentColor;opacity:.6;-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%23000%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M8%208h12v12H8zM4%2016V4h12%27%2F%3E%3C%2Fsvg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%23000%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M8%208h12v12H8zM4%2016V4h12%27%2F%3E%3C%2Fsvg%3E") center/contain no-repeat}
+.pill:hover{border-style:solid;border-color:var(--ac)}
+.pill:active{transform:scale(.96)}
+@media(max-width:520px){.tools .btn{white-space:nowrap;padding:7px 10px}.tools .btn::before{margin-right:5px}}
