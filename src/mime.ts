@@ -11,6 +11,7 @@ export interface Att {
   name: string;
   type: string;
   size: number;
+  k?: number; // nomor berkas yang ikut disimpan (bisa diunduh); kosong bila terlalu besar
 }
 export interface Parsed {
   subject: string;
@@ -23,6 +24,7 @@ export interface Parsed {
   html: string;
   links: Link[];
   atts: Att[];
+  files?: string[]; // isi lampiran (base64) yang akan disimpan, urut sesuai Att.k
   auth: { dkim: string; spf: string; dmarc: string };
 }
 
@@ -176,8 +178,14 @@ interface Acc {
   atts: Att[];
   cids: Record<string, string>; // content-id -> data: URI (gambar tertanam kecil)
   cidBytes: number;
+  files: string[]; // lampiran base64 yang disimpan
+  fileBytes: number;
   n: number;
 }
+
+export const FILE_MAX = 5; // jumlah lampiran yang disimpan per email
+const FILE_ONE = 1_400_000; // satu lampiran (karakter base64, sekitar 1 MB)
+const FILE_ALL = 2_800_000; // total per email (sekitar 2 MB)
 
 const CID_IMG = /^image\/(png|jpe?g|gif|webp)$/;
 const CID_ONE = 60_000; // batas satu gambar (karakter base64)
@@ -213,7 +221,16 @@ function part(raw: string, acc: Acc, depth: number): Hdrs {
     }
     if (isAtt) {
       const size = Math.round(body.length * (cte.includes("base64") ? 0.74 : 1));
-      acc.atts.push({ name: name || (type === "text/calendar" ? "invite.ics" : type === "message/rfc822" ? "message.eml" : "attachment"), type: type || "application/octet-stream", size });
+      const att: Att = { name: name || (type === "text/calendar" ? "invite.ics" : type === "message/rfc822" ? "message.eml" : "attachment"), type: type || "application/octet-stream", size };
+      if (cte.includes("base64") && acc.files.length < FILE_MAX) {
+        const b64s = body.replace(/\s+/g, "");
+        if (b64s.length > 0 && b64s.length <= FILE_ONE && acc.fileBytes + b64s.length <= FILE_ALL && /^[A-Za-z0-9+/]+={0,2}$/.test(b64s)) {
+          att.k = acc.files.length;
+          acc.files.push(b64s);
+          acc.fileBytes += b64s.length;
+        }
+      }
+      acc.atts.push(att);
     }
     return h;
   }
@@ -313,7 +330,7 @@ function addrOf(v: string): { name: string; addr: string } {
 }
 
 export function parseEmail(raw: string): Parsed {
-  const acc: Acc = { texts: [], htmls: [], atts: [], cids: {}, cidBytes: 0, n: 0 };
+  const acc: Acc = { texts: [], htmls: [], atts: [], cids: {}, cidBytes: 0, files: [], fileBytes: 0, n: 0 };
   const h = part(raw, acc, 0);
   const from = addrOf(first(h, "from"));
   const ar = [...(h["authentication-results"] || []), ...(h["arc-authentication-results"] || [])].join(" ");
@@ -352,6 +369,7 @@ export function parseEmail(raw: string): Parsed {
     html,
     links: extractLinks(html, text),
     atts: acc.atts.slice(0, 20),
+    files: acc.files,
     auth: { dkim: pick("dkim"), spf: pick("spf"), dmarc: pick("dmarc") },
   };
 }

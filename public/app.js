@@ -259,7 +259,13 @@ function paintBody(m, b) {
   var ul = $("vAtts"); ul.textContent = "";
   atts.forEach(function (x) {
     var li = el("li"); li.appendChild(el("b", "", x.name));
-    li.appendChild(el("span", "", (x.type.split("/")[1] || x.type).toUpperCase() + " · " + size(x.size)));
+    var info = (x.type.split("/")[1] || x.type).toUpperCase() + " · " + size(x.size);
+    if (typeof x.k === "number") {
+      var dlA = el("a", "dl", "Download · " + info);
+      dlA.href = q("attachment", "&id=" + encodeURIComponent(m.id) + "&k=" + x.k);
+      dlA.rel = REL; dlA.target = "_blank";
+      li.appendChild(dlA);
+    } else li.appendChild(el("span", "", info + " · too large to keep"));
     ul.appendChild(li);
   });
 

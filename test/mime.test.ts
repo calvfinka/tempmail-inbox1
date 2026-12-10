@@ -122,3 +122,40 @@ describe("gambar tertanam cid:", () => {
     expect(p.html).toContain("cid:lain");
   });
 });
+
+describe("lampiran yang bisa diunduh", () => {
+  const mk = (b64: string, extra = "") =>
+    parseEmail(
+      [
+        "From: A <a@x.com>",
+        "Subject: t",
+        'Content-Type: multipart/mixed; boundary="M"',
+        "",
+        "--M",
+        "Content-Type: text/plain",
+        "",
+        "halo",
+        "--M",
+        'Content-Type: application/pdf; name="inv.pdf"',
+        "Content-Transfer-Encoding: base64",
+        'Content-Disposition: attachment; filename="inv.pdf"' + extra,
+        "",
+        b64,
+        "--M--",
+        "",
+      ].join("\r\n"),
+    );
+
+  it("menyimpan isi lampiran base64 dan menandai nomornya", () => {
+    const p = mk("SGVsbG8gUERG");
+    expect(p.atts[0].k).toBe(0);
+    expect(p.files).toEqual(["SGVsbG8gUERG"]);
+  });
+
+  it("lampiran terlalu besar hanya didaftar", () => {
+    const p = mk("A".repeat(1_500_000));
+    expect(p.atts.length).toBe(1);
+    expect(p.atts[0].k).toBeUndefined();
+    expect(p.files).toEqual([]);
+  });
+});

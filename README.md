@@ -32,3 +32,6 @@ npm test
 npx wrangler deploy
 ```
 Email Routing: Cloudflare dashboard > Email Routing > Catch-all > Send to a Worker > `tempmail-inbox1`.
+
+## Lampiran
+Lampiran base64 sampai 1 MB per berkas (maks. 5 berkas, total sekitar 2 MB per email) disimpan di KV dengan kunci `att:<alamat>:<id>:<k>` dan TTL sama dengan pesannya. Unduh lewat `GET /api/attachment?email=&id=&k=`; selalu dikirim sebagai `application/octet-stream` + `attachment` + `nosniff`. Lampiran yang lebih besar hanya didaftar.

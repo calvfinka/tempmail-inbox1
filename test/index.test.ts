@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { classify, cleanSettings, DEFAULTS } from "../src/index";
+import { classify, cleanSettings, DEFAULTS, dispositionOf } from "../src/index";
 
 describe("classify", () => {
 	it("mengenali kode OTP", () => {
@@ -26,4 +26,13 @@ describe("cleanSettings", () => {
 		expect(s.ttlHours).toBe(1);
 		expect(s.blocked).toEqual(["spam.com", "bad@x.io"]);
 	});
+});
+
+describe("dispositionOf", () => {
+  it("membersihkan nama berkas", () => {
+    const h = dispositionOf('a/b"c\r\nX: y.pdf');
+    expect(h).not.toMatch(/[\r\n]/);
+    expect(h).toContain("attachment;");
+    expect(h).not.toContain("/");
+  });
 });

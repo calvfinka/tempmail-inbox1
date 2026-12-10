@@ -2,7 +2,7 @@
    - email():  simpan email masuk ke KV, beri kategori, patuhi batas & daftar blokir
    - fetch():  API publik (/api/inbox, /api/clear) + API admin (POST /admin, khusus Pemilik) + halaman statis */
 
-import { binStr, decodeWords, extractCode, parseEmail, type Att, type Link, type Parsed } from "./mime";
+import { FILE_MAX, binStr, decodeWords, extractCode, parseEmail, type Att, type Link, type Parsed } from "./mime";
 
 export interface Env {
   TEMPMAIL_KV: KVNamespace;
@@ -212,10 +212,24 @@ async function readIndex(env: Env, e: string): Promise<Array<Record<string, unkn
   }
 }
 
+/* Hapus isi satu pesan beserta lampirannya. n = jumlah lampiran di entri (0 = tak perlu cek). */
+function dropMsg(env: Env, e: string, id: string, n: number): Promise<unknown>[] {
+  const jobs: Promise<unknown>[] = [env.TEMPMAIL_KV.delete("msg:" + e + ":" + id)];
+  for (let k = 0; k < Math.min(Number(n) || 0, FILE_MAX); k++) jobs.push(env.TEMPMAIL_KV.delete("att:" + e + ":" + id + ":" + k));
+  return jobs;
+}
+
 async function wipe(env: Env, e: string): Promise<void> {
   const all = await readIndex(env, e);
-  await Promise.all(all.map((x) => env.TEMPMAIL_KV.delete("msg:" + e + ":" + String(x.id))));
+  await Promise.all(all.flatMap((x) => dropMsg(env, e, String(x.id), Number(x.att))));
   await env.TEMPMAIL_KV.delete("inbox:" + e);
+}
+
+/* Nama berkas aman untuk header unduhan (tanpa karakter kontrol, garis miring, atau tanda kutip). */
+export function dispositionOf(name: string): string {
+  const clean = name.replace(/[\u0000-\u001f\u007f\\/"<>|:*?]/g, "_").trim().slice(0, 120) || "attachment";
+  const ascii = clean.replace(/[^\x20-\x7e]/g, "_").replace(/%/g, "_");
+  return 'attachment; filename="' + ascii + "\"; filename*=UTF-8''" + encodeURIComponent(clean);
 }
 
 /* ---------- admin ---------- */
@@ -324,11 +338,12 @@ export default {
     // isi lengkap disimpan terpisah supaya daftar kotak masuk tetap ringan
     const body = makeBody(p, buf.length, { text: cfg.maxBodyKB * 1000, html: cfg.maxBodyKB * 4000 });
     await env.TEMPMAIL_KV.put("msg:" + to + ":" + id, JSON.stringify(body), { expirationTtl: ttl });
+    await Promise.all((p.files || []).map((b64, k) => env.TEMPMAIL_KV.put("att:" + to + ":" + id + ":" + k, b64, { expirationTtl: ttl })));
 
     const old = await readIndex(env, to);
     const list: Array<Record<string, unknown>> = [makeEntry(p, { id, at, to, envFrom: m.from, subject: sub, cat }) as unknown as Record<string, unknown>, ...old];
     const keep = list.slice(0, cfg.maxPerInbox);
-    await Promise.all(list.slice(cfg.maxPerInbox).map((x) => env.TEMPMAIL_KV.delete("msg:" + to + ":" + String(x.id))));
+    await Promise.all(list.slice(cfg.maxPerInbox).flatMap((x) => dropMsg(env, to, String(x.id), Number(x.att))));
 
     await env.TEMPMAIL_KV.put(key, JSON.stringify(keep), {
       expirationTtl: ttl,
@@ -370,7 +385,8 @@ export default {
         if (!ID_RE.test(id)) return json({ error: "need ?id=" }, 400, CORS_PUBLIC);
         const all = await readIndex(env, e);
         const rest = all.filter((x) => String(x.id) !== id);
-        await env.TEMPMAIL_KV.delete("msg:" + e + ":" + id);
+        const gone = all.find((x) => String(x.id) === id);
+        await Promise.all(dropMsg(env, e, id, gone ? Number(gone.att) : FILE_MAX));
         if (!rest.length) await env.TEMPMAIL_KV.delete("inbox:" + e);
         else if (rest.length !== all.length) {
           const last = Math.max(...rest.map((x) => Number(x.at) || 0));
@@ -405,6 +421,22 @@ export default {
           return json(makeBody(parsed, String(legacy.text || "").length, { text: cfg.maxBodyKB * 1000, html: cfg.maxBodyKB * 4000 }), 200, CORS_PUBLIC);
         }
         return json({ error: "expired" }, 404, CORS_PUBLIC);
+      }
+      if (u.pathname === "/api/attachment") {
+        const id = u.searchParams.get("id") || "";
+        const ks = u.searchParams.get("k") || "";
+        if (!ID_RE.test(id) || !/^[0-9]$/.test(ks) || Number(ks) >= FILE_MAX) return json({ error: "need ?id=&k=" }, 400, CORS_PUBLIC);
+        const [b64, meta] = await Promise.all([env.TEMPMAIL_KV.get("att:" + e + ":" + id + ":" + ks), env.TEMPMAIL_KV.get("msg:" + e + ":" + id)]);
+        if (!b64) return json({ error: "expired" }, 404, CORS_PUBLIC);
+        let name = "attachment";
+        try {
+          const a = ((JSON.parse(meta || "{}") as { atts?: Array<{ name?: string; k?: number }> }).atts || []).find((x) => x.k === Number(ks));
+          if (a && a.name) name = a.name;
+        } catch (_) {}
+        const bin = atob(b64);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        return new Response(bytes, { headers: { "Content-Type": "application/octet-stream", "Content-Disposition": dispositionOf(name), "X-Content-Type-Options": "nosniff", "Content-Security-Policy": "sandbox", "Cache-Control": "no-store", ...CORS_PUBLIC } });
       }
       return json({ error: "not found" }, 404, CORS_PUBLIC);
     }
