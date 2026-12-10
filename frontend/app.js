@@ -1,8 +1,13 @@
+cp public/app.js frontend/app.js
+npx wrangler deploy
+git add -A && git commit -m "API lewat domain sendiri" && git push
 (function () {
 "use strict";
 
 var DOMAIN = "mail.gowithdme.com";
-var ORIGIN = "https://tempmail-inbox1.calvfinka.workers.dev";
+/* Di domain sendiri API dipanggil lewat alamat yang sama (agar aturan WAF Cloudflare ikut berlaku); di tempat lain pakai alamat workers.dev. */
+var HOST = location.hostname;
+var ORIGIN = (HOST === "tempmail.gowithdme.com" || HOST === "mail.gowithdme.com" || /\.workers\.dev$/.test(HOST)) ? "" : "https://tempmail-inbox1.calvfinka.workers.dev";
 var API = ORIGIN + "/api/";
 var KEY = "tm_state_v2";
 /* Polling adaptif: cepat saat ada aktivitas, melambat saat dibiarkan, berhenti setelah lama diam. */
