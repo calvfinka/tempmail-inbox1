@@ -17,6 +17,8 @@
 	},
 	"vars": {
 		"MAIL_DOMAIN": "mail.gowithdme.com",
+		// Domain tambahan dipisah koma, mis. "mail.gowithdme.com,inbox.contoh.com". Email Routing domain itu harus sudah aktif (catch-all ke Worker ini).
+		"MAIL_DOMAINS": "mail.gowithdme.com",
 		"ADMIN_ORIGIN": "https://admin.gowithdme.com",
 		"SUPABASE_URL": "https://jhqkylnqvhrljpaknjcg.supabase.co",
 		"SUPABASE_ANON_KEY": "sb_publishable_WEpourxfk4IKga2XyxKucQ_hkmxuJnY"

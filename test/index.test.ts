@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { allowed, classify, cleanSettings, DEFAULTS, dispositionOf, type Limiter } from "../src/index";
+import { allowed, classify, cleanSettings, DEFAULTS, dispositionOf, isOurs, mailDomains, type Limiter } from "../src/index";
 
 describe("classify", () => {
 	it("mengenali kode OTP", () => {
@@ -49,4 +49,22 @@ describe("allowed (pembatas laju)", () => {
   it("bila pembatas error: izinkan", async () => {
     expect(await allowed(mk(async () => { throw new Error("x"); }), "k")).toBe(true);
   });
+});
+
+describe("mailDomains / isOurs", () => {
+	it("memakai MAIL_DOMAIN saja bila MAIL_DOMAINS kosong", () => {
+		expect(mailDomains({ MAIL_DOMAIN: "Mail.Contoh.com" })).toEqual(["mail.contoh.com"]);
+	});
+	it("menggabungkan, merapikan, dan membuang duplikat serta nilai tidak valid", () => {
+		const env = { MAIL_DOMAIN: "a.com", MAIL_DOMAINS: "a.com, B.org ,bukan domain,,c.io" };
+		expect(mailDomains(env)).toEqual(["a.com", "b.org", "c.io"]);
+	});
+	it("hanya menerima alamat di domain yang terdaftar", () => {
+		const env = { MAIL_DOMAIN: "a.com", MAIL_DOMAINS: "b.org" };
+		expect(isOurs(env, "x@a.com")).toBe(true);
+		expect(isOurs(env, "x@b.org")).toBe(true);
+		expect(isOurs(env, "x@evil.com")).toBe(false);
+		expect(isOurs(env, "x@sub.a.com")).toBe(false);
+		expect(isOurs(env, "@a.com")).toBe(false);
+	});
 });

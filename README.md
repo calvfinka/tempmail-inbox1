@@ -53,3 +53,13 @@ Bila terlampaui, API membalas `429` dengan header `Retry-After: 30`, dan `app.js
 
 ## Notifikasi email baru
 Tombol **Alerts** (disimpan di `localStorage`, kunci `tm_alert_v1`) mengatur bunyi dua nada pendek (WebAudio, tanpa berkas suara) dan getar (`navigator.vibrate`, hanya di peramban yang mendukung). Bunyi baru aktif setelah pengguna menyentuh halaman sekali (aturan autoplay peramban). Jumlah email belum dibaca tampil di judul tab: `(2) Temp Mail ...`.
+
+## Beberapa domain email
+
+`MAIL_DOMAIN` adalah domain utama; `MAIL_DOMAINS` (di `wrangler.jsonc`) adalah daftar lengkap dipisah koma. Halaman mengambil daftar dari `GET /api/config`; bila lebih dari satu domain, dialog **Change** menampilkan pilihan domain. Worker menolak (`setReject`) email ke domain yang tidak terdaftar.
+
+Menambah domain baru:
+1. Tambahkan domain ke Cloudflare, lalu aktifkan Email Routing (rekaman MX/SPF/DKIM dibuat Cloudflare).
+2. Atur **catch-all** ke Worker `tempmail-inbox1`.
+3. Tambahkan domain ke `MAIL_DOMAINS`, lalu `npx wrangler deploy`.
+4. Kirim email uji dari Gmail ke alamat di domain baru.

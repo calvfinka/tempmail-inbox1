@@ -7,7 +7,8 @@ import { FILE_MAX, binStr, decodeWords, extractCode, parseEmail, type Att, type 
 export interface Env {
   TEMPMAIL_KV: KVNamespace;
   ASSETS: Fetcher;
-  MAIL_DOMAIN: string;
+  MAIL_DOMAIN: string; // domain utama (bawaan)
+  MAIL_DOMAINS?: string; // daftar domain dipisah koma; bila kosong hanya MAIL_DOMAIN
   ADMIN_ORIGIN: string;
   SUPABASE_URL: string;
   SUPABASE_ANON_KEY: string;
@@ -19,6 +20,22 @@ export interface Env {
 }
 export interface Limiter {
   limit(o: { key: string }): Promise<{ success: boolean }>;
+}
+
+/* Domain email yang dilayani. Tambah domain baru: aktifkan Email Routing (catch-all ke Worker ini) di domain itu, lalu tambahkan ke MAIL_DOMAINS. */
+export function mailDomains(env: { MAIL_DOMAIN: string; MAIL_DOMAINS?: string }): string[] {
+  const out: string[] = [];
+  const add = (d: string): void => {
+    const x = d.trim().toLowerCase();
+    if (/^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$/.test(x) && out.indexOf(x) < 0) out.push(x);
+  };
+  add(env.MAIL_DOMAIN || "");
+  String(env.MAIL_DOMAINS || "").split(",").forEach(add);
+  return out;
+}
+export function isOurs(env: { MAIL_DOMAIN: string; MAIL_DOMAINS?: string }, addr: string): boolean {
+  const i = addr.lastIndexOf("@");
+  return i > 0 && mailDomains(env).indexOf(addr.slice(i + 1)) > -1;
 }
 
 export type Cat = "otp" | "verify" | "promo" | "other";
@@ -305,14 +322,14 @@ async function admin(req: Request, env: Env): Promise<Response> {
     }
     case "buka": {
       const e = String(b.email || "").trim().toLowerCase();
-      if (!e.endsWith("@" + env.MAIL_DOMAIN)) return reply({ error: "Alamat tidak dikenal." }, 400);
+      if (!isOurs(env, e)) return reply({ error: "Alamat tidak dikenal." }, 400);
       const all = JSON.parse((await env.TEMPMAIL_KV.get("inbox:" + e)) || "[]") as Array<Record<string, unknown>>;
       // Admin hanya melihat metadata (tanpa isi pesan), demi privasi pengguna.
       return reply({ mails: all.map((x) => ({ id: x.id, from: x.from, subject: x.subject, cat: x.cat, at: x.at })) });
     }
     case "hapus": {
       const e = String(b.email || "").trim().toLowerCase();
-      if (!e.endsWith("@" + env.MAIL_DOMAIN)) return reply({ error: "Alamat tidak dikenal." }, 400);
+      if (!isOurs(env, e)) return reply({ error: "Alamat tidak dikenal." }, 400);
       await wipe(env, e);
       return reply({ ok: true });
     }
@@ -334,6 +351,7 @@ export default {
     const cfg = await getSettings(env);
     const to = m.to.toLowerCase();
     const local = to.split("@")[0];
+    if (!isOurs(env, to)) return m.setReject("Alamat tidak dikenal.");
 
     if (!cfg.enabled) return m.setReject("Layanan sedang dinonaktifkan.");
     if (cfg.reserved.indexOf(local) > -1) return m.setReject("Alamat tidak tersedia.");
@@ -396,8 +414,12 @@ export default {
     if (u.pathname.startsWith("/api/")) {
       if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS_PUBLIC });
       if (!(await allowed(env.RL_IP, ip(req)))) return tooMany();
+      if (u.pathname === "/api/config" && req.method === "GET") {
+        const d = mailDomains(env);
+        return json({ domains: d, default: d[0] }, 200, { ...CORS_PUBLIC, "Cache-Control": "public, max-age=300" });
+      }
       const e = (u.searchParams.get("email") || "").trim().toLowerCase();
-      if (!e || !e.endsWith("@" + env.MAIL_DOMAIN) || e.length > 80) return json({ error: "need ?email=" }, 400, CORS_PUBLIC);
+      if (!e || !isOurs(env, e) || e.length > 80) return json({ error: "need ?email=" }, 400, CORS_PUBLIC);
       if (!(await allowed(env.RL_ADDR, e))) return tooMany();
       if (req.method === "POST" && !(await allowed(env.RL_WRITE, ip(req)))) return tooMany();
       const cfg = await getSettings(env);

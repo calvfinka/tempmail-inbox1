@@ -133,7 +133,7 @@
   <form id="dlgForm" method="dialog">
     <h2>Change email</h2>
     <p>Pick your own name (3-30 characters: a-z, 0-9, dot, dash, underscore).</p>
-    <div class="inp"><input id="dlgName" type="text" maxlength="30" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="myname" aria-label="Email name"><span>@mail.gowithdme.com</span></div>
+    <div class="inp"><input id="dlgName" type="text" maxlength="30" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="myname" aria-label="Email name"><span id="dlgDomTxt">@mail.gowithdme.com</span><select id="dlgDom" aria-label="Email domain" hidden></select></div>
     <div id="dlgErr" role="alert"></div>
     <div class="row"><button id="dlgCancel" class="btn" type="button">Cancel</button><button class="btn p" type="submit">Use this address</button></div>
   </form>

@@ -1,7 +1,9 @@
 (function () {
 "use strict";
 
-var DOMAIN = "mail.gowithdme.com";
+var DOMAIN = "mail.gowithdme.com"; // bawaan; daftar lengkap diambil dari /api/config
+var DOMAINS = [DOMAIN];
+var DOM_RE = /^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$/;
 /* Di domain sendiri API dipanggil lewat alamat yang sama (agar aturan WAF Cloudflare ikut berlaku); di tempat lain pakai alamat workers.dev. */
 var HOST = location.hostname;
 var ORIGIN = (HOST === "tempmail.gowithdme.com" || HOST === "mail.gowithdme.com" || /\.workers\.dev$/.test(HOST)) ? "" : "https://tempmail-inbox1.calvfinka.workers.dev";
@@ -20,7 +22,7 @@ var CATS = { otp: "Code", verify: "Verify", promo: "Promo", other: "Other" };
 var REL = "noopener noreferrer nofollow";
 
 var $ = function (id) { return document.getElementById(id); };
-var st = { local: "", cut: 0, hid: [], read: [] };
+var st = { local: "", dom: DOMAIN, cut: 0, hid: [], read: [] };
 var mails = [], sel = null, shown = null, busy = false, timer = null, filt = "", query = "", LIMIT = 20, TTL = 24;
 var bodies = {}, known = null, imgOK = false, viewMode = "rich", cur = null, curBody = null, fitT = null;
 
@@ -30,13 +32,13 @@ function restore() {
   try {
     var s = JSON.parse(localStorage.getItem(KEY));
     if (s && NAME_RE.test(s.local || "")) {
-      st = { local: s.local, cut: +s.cut || 0, hid: Array.isArray(s.hid) ? s.hid : [], read: Array.isArray(s.read) ? s.read : [] };
+      st = { local: s.local, dom: (typeof s.dom === "string" && DOM_RE.test(s.dom)) ? s.dom : DOMAIN, cut: +s.cut || 0, hid: Array.isArray(s.hid) ? s.hid : [], read: Array.isArray(s.read) ? s.read : [] };
       return true;
     }
   } catch (e) {}
   return false;
 }
-function addr() { return st.local + "@" + DOMAIN; }
+function addr() { return st.local + "@" + st.dom; }
 function rnd() {
   var c = "abcdefghjkmnpqrstuvwxyz23456789", a = new Uint8Array(10), s = "";
   (window.crypto || window.msCrypto).getRandomValues(a);
@@ -377,10 +379,10 @@ function back() { sel = null; shown = null; cur = null; renderList(); }
 function paintAddr() {
   var o = $("addr"); o.textContent = "";
   o.appendChild(document.createTextNode(st.local));
-  o.appendChild(el("span", "", "@" + DOMAIN));
+  o.appendChild(el("span", "", "@" + st.dom));
 }
-function setAddr(local) {
-  st = { local: local, cut: 0, hid: [], read: [] };
+function setAddr(local, dom) {
+  st = { local: local, dom: dom || st.dom || DOMAIN, cut: 0, hid: [], read: [] };
   mails = []; sel = null; shown = null; cur = null; busy = false; filt = ""; query = ""; known = null; bodies = {};
   $("q").value = "";
   save(); paintAddr(); renderList(); load();
@@ -535,6 +537,24 @@ document.addEventListener("keydown", function (e) {
 });
 
 var dlg = $("dlg");
+function paintDomPick() {
+  var pick = $("dlgDom"), txt = $("dlgDomTxt");
+  if (DOMAINS.length < 2) { pick.hidden = true; txt.hidden = false; txt.textContent = "@" + st.dom; return; }
+  pick.textContent = "";
+  DOMAINS.forEach(function (d) { var o = document.createElement("option"); o.value = d; o.textContent = "@" + d; pick.appendChild(o); });
+  pick.value = DOMAINS.indexOf(st.dom) > -1 ? st.dom : DOMAINS[0];
+  pick.hidden = false; txt.hidden = true;
+}
+/* Daftar domain dari server; bila gagal tetap memakai domain bawaan. */
+function loadDomains() {
+  fetch(API + "config").then(function (r) { return r.ok ? r.json() : null; }).then(function (c) {
+    if (!c || !Array.isArray(c.domains) || !c.domains.length) return;
+    var d = c.domains.filter(function (x) { return typeof x === "string" && DOM_RE.test(x); });
+    if (!d.length) return;
+    DOMAINS = d; DOMAIN = d[0];
+    if (st.local && DOMAINS.indexOf(st.dom) < 0) { st.dom = DOMAIN; save(); setAddr(rnd(), DOMAIN); }
+  }).catch(function () {});
+}
 $("bChange").onclick = function () {
   if (typeof dlg.showModal !== "function") {
     var v = (window.prompt("New email name (3-30 characters: a-z, 0-9, . _ -)") || "").trim().toLowerCase();
@@ -542,6 +562,7 @@ $("bChange").onclick = function () {
     return;
   }
   $("dlgName").value = ""; $("dlgErr").textContent = "";
+  paintDomPick();
   dlg.showModal(); $("dlgName").focus();
 };
 $("dlgCancel").onclick = function () { dlg.close(); };
@@ -549,7 +570,8 @@ $("dlgForm").onsubmit = function (e) {
   e.preventDefault();
   var v = $("dlgName").value.trim().toLowerCase();
   if (!NAME_RE.test(v)) { $("dlgErr").textContent = "Use 3-30 characters: a-z, 0-9, dot, dash or underscore. Start and end with a letter or number."; return; }
-  dlg.close(); setAddr(v); toast("Address changed");
+  var pick = $("dlgDom"), dom = (!pick.hidden && DOMAINS.indexOf(pick.value) > -1) ? pick.value : st.dom;
+  dlg.close(); setAddr(v, dom); toast("Address changed");
 };
 
 document.addEventListener("visibilitychange", function () { if (document.hidden) tick(); else { lastAct = Date.now(); paused = false; load(); } });
@@ -560,4 +582,5 @@ var yr = $("yr"); if (yr) yr.textContent = new Date().getFullYear();
 /* ---------- start ---------- */
 if (restore()) { paintAddr(); renderList(); load(); }
 else setAddr(rnd());
+loadDomains();
 })();
