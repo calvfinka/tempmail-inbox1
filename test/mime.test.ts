@@ -84,3 +84,41 @@ describe("decodeWords", () => {
 		expect(decodeWords("=?UTF-8?Q?Halo_?= =?UTF-8?B?RHVuaWE=?=")).toBe("Halo Dunia");
 	});
 });
+
+describe("gambar tertanam cid:", () => {
+  const PNG = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==";
+  const mail = (htmlSrc: string, cidHeader: string) =>
+    parseEmail(
+      [
+        "From: A <a@x.com>",
+        "Subject: t",
+        'Content-Type: multipart/related; boundary="R"',
+        "",
+        "--R",
+        "Content-Type: text/html; charset=utf-8",
+        "",
+        `<p>hi</p><img src="${htmlSrc}">`,
+        "--R",
+        "Content-Type: image/png",
+        "Content-Transfer-Encoding: base64",
+        `Content-ID: ${cidHeader}`,
+        "Content-Disposition: inline",
+        "",
+        PNG,
+        "--R--",
+        "",
+      ].join("\r\n"),
+    );
+
+  it("mengganti cid: dengan data URI", () => {
+    const p = mail("cid:logo@x", "<logo@x>");
+    expect(p.html).toContain("data:image/png;base64," + PNG);
+    expect(p.html).not.toContain("cid:");
+    expect(p.atts.length).toBe(0);
+  });
+
+  it("cid yang tidak ada dibiarkan", () => {
+    const p = mail("cid:lain", "<logo@x>");
+    expect(p.html).toContain("cid:lain");
+  });
+});

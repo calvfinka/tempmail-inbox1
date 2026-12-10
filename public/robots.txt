@@ -3,4 +3,4 @@ Allow: /
 Disallow: /api/
 Disallow: /admin
 
-Sitemap: https://mail.gowithdme.com/sitemap.xml
+Sitemap: https://tempmail.gowithdme.com/sitemap.xml

@@ -174,8 +174,14 @@ interface Acc {
   texts: string[];
   htmls: string[];
   atts: Att[];
+  cids: Record<string, string>; // content-id -> data: URI (gambar tertanam kecil)
+  cidBytes: number;
   n: number;
 }
+
+const CID_IMG = /^image\/(png|jpe?g|gif|webp)$/;
+const CID_ONE = 60_000; // batas satu gambar (karakter base64)
+const CID_ALL = 80_000; // batas total semua gambar tertanam per email
 
 function part(raw: string, acc: Acc, depth: number): Hdrs {
   const [head, body] = splitMsg(raw);
@@ -196,6 +202,15 @@ function part(raw: string, acc: Acc, depth: number): Hdrs {
   const isAtt = dp.val === "attachment" || (!!name && dp.val !== "inline" && !h["content-id"] && !isText) || type === "message/rfc822" || type === "text/calendar";
 
   if (isAtt || !isText) {
+    const cid = first(h, "content-id").replace(/^[\s<]+|[>\s]+$/g, "");
+    if (!isAtt && cid && CID_IMG.test(type) && cte.includes("base64")) {
+      const b64s = body.replace(/\s+/g, "");
+      if (b64s.length <= CID_ONE && acc.cidBytes + b64s.length <= CID_ALL && /^[A-Za-z0-9+/=]+$/.test(b64s)) {
+        acc.cids[cid.toLowerCase()] = "data:" + type + ";base64," + b64s;
+        acc.cidBytes += b64s.length;
+      }
+      return h;
+    }
     if (isAtt) {
       const size = Math.round(body.length * (cte.includes("base64") ? 0.74 : 1));
       acc.atts.push({ name: name || (type === "text/calendar" ? "invite.ics" : type === "message/rfc822" ? "message.eml" : "attachment"), type: type || "application/octet-stream", size });
@@ -298,7 +313,7 @@ function addrOf(v: string): { name: string; addr: string } {
 }
 
 export function parseEmail(raw: string): Parsed {
-  const acc: Acc = { texts: [], htmls: [], atts: [], n: 0 };
+  const acc: Acc = { texts: [], htmls: [], atts: [], cids: {}, cidBytes: 0, n: 0 };
   const h = part(raw, acc, 0);
   const from = addrOf(first(h, "from"));
   const ar = [...(h["authentication-results"] || []), ...(h["arc-authentication-results"] || [])].join(" ");
@@ -312,6 +327,16 @@ export function parseEmail(raw: string): Parsed {
     .join("\n<hr>\n")
     .replace(/<!--[\s\S]*?-->/g, "")
     .replace(/<script\b[\s\S]*?<\/script\s*>/gi, "");
+  if (html && acc.cidBytes) {
+    html = html.replace(/(["'(])cid:([^"')\s]+)/gi, (m, q: string, id: string) => {
+      let k = id;
+      try {
+        k = decodeURIComponent(id);
+      } catch (_) {}
+      const u = acc.cids[k.toLowerCase()];
+      return u ? q + u : m;
+    });
+  }
   let text = tidy(acc.texts.join("\n\n"));
   if (!text && html) text = tidy(htmlToText(html));
   if (html && !/<\w/.test(html)) html = "";
