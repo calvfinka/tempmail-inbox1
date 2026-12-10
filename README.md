@@ -63,3 +63,8 @@ Menambah domain baru:
 2. Atur **catch-all** ke Worker `tempmail-inbox1`.
 3. Tambahkan domain ke `MAIL_DOMAINS`, lalu `npx wrangler deploy`.
 4. Kirim email uji dari Gmail ke alamat di domain baru.
+
+## Kode QR, PWA, dan bahasa
+- **QR:** `public/qr.js` (tanpa dependensi, mode byte, koreksi galat M, versi 1-10) menggambar alamat ke `<canvas>` di peramban. Tombol **QR code** membuka dialog dengan tombol simpan gambar. Alamat tidak dikirim ke layanan luar.
+- **PWA:** `manifest.json`, ikon `icon-*.png` / `apple-touch-icon.png`, dan `sw.js`. Service worker hanya menyimpan kerangka halaman (HTML, CSS, JS, ikon); `/api/*` dan `/admin` tidak pernah disimpan. Naikkan `VER` di `sw.js` bila ingin memaksa pembaruan cache. Pendaftaran hanya di domain sendiri (bukan saat `ORIGIN` mengarah ke workers.dev luar). Tombol **Install app** muncul bila peramban mendukung.
+- **Bahasa:** `public/i18n.js` berisi kamus `en`, `id`, `es`, `pt`, `hi`. Teks statis memakai atribut `data-i18n` / `data-i18n-ph` / `data-i18n-aria` / `data-i18n-title`; teks dinamis di `app.js` memakai `T("kunci", {var})`. Pilihan disimpan di `localStorage` (`tm_lang_v1`), bawaan mengikuti bahasa peramban. Menambah bahasa: salin blok `D.en`, terjemahkan, daftarkan di `LANGS`. Halaman Guides, About, dan Privacy masih berbahasa Inggris (plus satu panduan bahasa Indonesia).

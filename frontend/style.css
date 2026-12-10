@@ -193,3 +193,19 @@ footer nav{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:6px}footer nav a{c
 }
 @media(max-width:520px){.arow{flex-direction:column;align-items:stretch}.arow .btn{width:100%}.live{margin-left:0}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* bahasa, QR, tampilan HP */
+.top{flex-wrap:wrap}
+.top nav{flex-wrap:wrap;justify-content:flex-end;align-items:center}
+.lang{border:1px solid var(--bd);background:var(--sf);color:var(--mu);border-radius:8px;font:inherit;font-size:13px;padding:4px 6px;max-width:130px;cursor:pointer}
+.lang:hover{color:var(--tx)}
+dialog.qr{text-align:center}
+dialog.qr h2{text-align:left}
+dialog.qr canvas{display:block;width:min(100%,260px);height:auto;margin:12px auto;image-rendering:pixelated;border-radius:8px;border:1px solid var(--bd)}
+dialog.qr .qa{font-weight:600;color:var(--tx);overflow-wrap:anywhere;margin:0 0 6px}
+dialog.qr p{text-align:center}
+dialog.qr .warn{color:var(--er)}
+/* alamat pengirim panjang: boleh turun baris di layar kecil, tidak memotong */
+.who2 small{white-space:normal;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.who2 b{overflow-wrap:anywhere}
+#vDl dd,.trust,.sj,.lrow small{overflow-wrap:anywhere;word-break:break-word}
