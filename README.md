@@ -75,3 +75,10 @@ Halaman selalu dibuka dalam mode **terang**; mode gelap hanya aktif bila penggun
 ## Langkah awal dan salin kode dari daftar
 - `#steps` (3 langkah: salin, tempel, kode muncul) tampil di atas kartu alamat hanya saat kotak masuk kosong; hilang otomatis begitu email masuk. Teks lewat kunci i18n `step1`-`step3` (5 bahasa).
 - Pill kode OTP di daftar email bisa diketuk untuk langsung menyalin (tanpa membuka email); kunci i18n `pill_tip`.
+
+## Tata letak ala Proton Mail / iCloud
+Halaman utama memakai tiga panel yang mengisi layar: **menu samping** (alamat + Copy, pilihan domain, folder Inbox / Codes / Verify / Promo / Other dengan jumlah, alat: New address, Change, Alerts, QR code, Install, Clear, dan meter batas), **daftar email** (dikelompokkan Today / Yesterday / Earlier, cari, tombol refresh) dan **panel baca** (bilah alat sticky: email lebih baru / lebih lama, tandai belum dibaca, hapus).
+- Lebar >= 1100 px: tiga panel. 860-1099 px: menu samping menjadi laci (ikon panel di kepala daftar) dan daftar + panel baca berdampingan. < 860 px: satu panel; membuka email menutupi daftar (tombol Back). Alamat selalu tampil di atas daftar saat menu samping tertutup.
+- Pintasan papan ketik (desktop): `j` / `k` atau panah bawah / atas = email berikutnya / sebelumnya, `u` = tandai belum dibaca, `Delete` atau `#` = hapus, `/` = cari, `Esc` = kembali / tutup laci.
+- Semua id elemen yang dipakai `app.js` dipertahankan; teks baru memakai kunci i18n `f_inbox`, `f_tools`, `f_new`, `g_today`, `g_yday`, `g_older`, `mark_unread`, `prev_mail`, `next_mail`, `side_aria`, `filter_aria`, `t_unread`, `unread_n` (5 bahasa).
+- Naikkan `VER` di `sw.js` (sekarang `tm-shell-v4`) setiap kali berkas tampilan berubah agar cache PWA ikut diperbarui.

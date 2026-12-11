@@ -49,7 +49,8 @@ D.en = {
   t_addr: "Address copied", t_new: "New address ready", t_al_on: "Alerts on: sound and vibration for new emails", t_al_off: "Alerts off",
   t_empty: "Inbox is already empty", confirm_clear: "Delete all messages in this inbox?", t_cleared: "Inbox cleared", t_deleted: "Email deleted", t_code: "Code copied: {c}",
   prompt_name: "New email name (3-30 characters: a-z, 0-9, . _ -)", t_invalid: "Invalid name",
-  err_name: "Use 3-30 characters: a-z, 0-9, dot, dash or underscore. Start and end with a letter or number.", t_changed: "Address changed"
+  err_name: "Use 3-30 characters: a-z, 0-9, dot, dash or underscore. Start and end with a letter or number.", t_changed: "Address changed",
+  f_inbox: "Inbox", f_tools: "Tools", f_new: "New address", g_today: "Today", g_yday: "Yesterday", g_older: "Earlier", mark_unread: "Mark as unread", prev_mail: "Newer email", next_mail: "Older email", side_aria: "Mailbox menu", filter_aria: "Filter by type", t_unread: "Marked as unread", unread_n: "{n} unread"
 };
 D.id = {
   step1: "Salin alamat", step2: "Tempel di form pendaftaran", step3: "Kodenya muncul di sini", pill_tip: "Ketuk untuk salin kode",
@@ -95,7 +96,8 @@ D.id = {
   t_addr: "Alamat disalin", t_new: "Alamat baru siap", t_al_on: "Notifikasi aktif: bunyi dan getar untuk email baru", t_al_off: "Notifikasi mati",
   t_empty: "Kotak masuk sudah kosong", confirm_clear: "Hapus semua pesan di kotak masuk ini?", t_cleared: "Kotak masuk dikosongkan", t_deleted: "Email dihapus", t_code: "Kode disalin: {c}",
   prompt_name: "Nama email baru (3-30 karakter: a-z, 0-9, . _ -)", t_invalid: "Nama tidak valid",
-  err_name: "Pakai 3-30 karakter: a-z, 0-9, titik, tanda hubung, atau garis bawah. Awali dan akhiri dengan huruf atau angka.", t_changed: "Alamat diubah"
+  err_name: "Pakai 3-30 karakter: a-z, 0-9, titik, tanda hubung, atau garis bawah. Awali dan akhiri dengan huruf atau angka.", t_changed: "Alamat diubah",
+  f_inbox: "Kotak masuk", f_tools: "Alat", f_new: "Alamat baru", g_today: "Hari ini", g_yday: "Kemarin", g_older: "Sebelumnya", mark_unread: "Tandai belum dibaca", prev_mail: "Email lebih baru", next_mail: "Email lebih lama", side_aria: "Menu kotak surat", filter_aria: "Saring menurut jenis", t_unread: "Ditandai belum dibaca", unread_n: "{n} belum dibaca"
 };
 D.es = {
   step1: "Copia tu dirección", step2: "Pégala en el formulario de registro", step3: "Tu código aparece aquí", pill_tip: "Toca para copiar el código",
@@ -134,7 +136,8 @@ D.es = {
   t_addr: "Dirección copiada", t_new: "Nueva dirección lista", t_al_on: "Alertas activadas: sonido y vibración para correos nuevos", t_al_off: "Alertas desactivadas",
   t_empty: "La bandeja ya está vacía", confirm_clear: "¿Eliminar todos los mensajes de esta bandeja?", t_cleared: "Bandeja vaciada", t_deleted: "Correo eliminado", t_code: "Código copiado: {c}",
   prompt_name: "Nuevo nombre de correo (3-30 caracteres: a-z, 0-9, . _ -)", t_invalid: "Nombre no válido",
-  err_name: "Usa de 3 a 30 caracteres: a-z, 0-9, punto, guion o guion bajo. Empieza y termina con una letra o un número.", t_changed: "Dirección cambiada"
+  err_name: "Usa de 3 a 30 caracteres: a-z, 0-9, punto, guion o guion bajo. Empieza y termina con una letra o un número.", t_changed: "Dirección cambiada",
+  f_inbox: "Bandeja de entrada", f_tools: "Herramientas", f_new: "Nueva dirección", g_today: "Hoy", g_yday: "Ayer", g_older: "Anteriores", mark_unread: "Marcar como no leído", prev_mail: "Correo más reciente", next_mail: "Correo más antiguo", side_aria: "Menú del buzón", filter_aria: "Filtrar por tipo", t_unread: "Marcado como no leído", unread_n: "{n} sin leer"
 };
 D.pt = {
   step1: "Copie seu endereço", step2: "Cole no formulário de cadastro", step3: "Seu código aparece aqui", pill_tip: "Toque para copiar o código",
@@ -173,7 +176,8 @@ D.pt = {
   t_addr: "Endereço copiado", t_new: "Novo endereço pronto", t_al_on: "Alertas ligados: som e vibração para novos e-mails", t_al_off: "Alertas desligados",
   t_empty: "A caixa de entrada já está vazia", confirm_clear: "Excluir todas as mensagens desta caixa de entrada?", t_cleared: "Caixa de entrada limpa", t_deleted: "E-mail excluído", t_code: "Código copiado: {c}",
   prompt_name: "Novo nome de e-mail (3-30 caracteres: a-z, 0-9, . _ -)", t_invalid: "Nome inválido",
-  err_name: "Use de 3 a 30 caracteres: a-z, 0-9, ponto, hífen ou sublinhado. Comece e termine com uma letra ou número.", t_changed: "Endereço alterado"
+  err_name: "Use de 3 a 30 caracteres: a-z, 0-9, ponto, hífen ou sublinhado. Comece e termine com uma letra ou número.", t_changed: "Endereço alterado",
+  f_inbox: "Caixa de entrada", f_tools: "Ferramentas", f_new: "Novo endereço", g_today: "Hoje", g_yday: "Ontem", g_older: "Anteriores", mark_unread: "Marcar como não lida", prev_mail: "E-mail mais recente", next_mail: "E-mail mais antigo", side_aria: "Menu da caixa", filter_aria: "Filtrar por tipo", t_unread: "Marcada como não lida", unread_n: "{n} não lidas"
 };
 D.hi = {
   step1: "अपना पता कॉपी करें", step2: "साइन-अप फ़ॉर्म में पेस्ट करें", step3: "आपका कोड यहाँ दिखेगा", pill_tip: "कोड कॉपी करने के लिए टैप करें",
@@ -212,7 +216,8 @@ D.hi = {
   t_addr: "पता कॉपी हो गया", t_new: "नया पता तैयार है", t_al_on: "अलर्ट चालू: नए ईमेल पर आवाज़ और वाइब्रेशन", t_al_off: "अलर्ट बंद",
   t_empty: "इनबॉक्स पहले से खाली है", confirm_clear: "इस इनबॉक्स के सभी संदेश हटाएँ?", t_cleared: "इनबॉक्स खाली किया गया", t_deleted: "ईमेल हटाया गया", t_code: "कोड कॉपी हुआ: {c}",
   prompt_name: "नया ईमेल नाम (3-30 अक्षर: a-z, 0-9, . _ -)", t_invalid: "अमान्य नाम",
-  err_name: "3-30 अक्षर इस्तेमाल करें: a-z, 0-9, बिंदु, डैश या अंडरस्कोर। शुरुआत और अंत अक्षर या अंक से करें।", t_changed: "पता बदल गया"
+  err_name: "3-30 अक्षर इस्तेमाल करें: a-z, 0-9, बिंदु, डैश या अंडरस्कोर। शुरुआत और अंत अक्षर या अंक से करें।", t_changed: "पता बदल गया",
+  f_inbox: "इनबॉक्स", f_tools: "टूल", f_new: "नया पता", g_today: "आज", g_yday: "कल", g_older: "पहले का", mark_unread: "अपठित चिह्नित करें", prev_mail: "नया ईमेल", next_mail: "पुराना ईमेल", side_aria: "मेलबॉक्स मेनू", filter_aria: "प्रकार से फ़िल्टर", t_unread: "अपठित चिह्नित", unread_n: "{n} अपठित"
 };
 
 function pick() {

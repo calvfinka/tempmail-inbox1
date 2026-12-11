@@ -173,24 +173,6 @@ footer nav{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:6px}footer nav a{c
 .dt dt{color:var(--mu)}.dt dd{margin:0;overflow-wrap:anywhere}
 .dt .bad{color:var(--er)}.dt .good{color:var(--ok)}
 
-@media(max-width:859px){
-  body.reading .addr{display:none}
-  body.reading .info,body.reading footer{display:none}
-  body.reading .mail{margin-top:0}
-  body.reading .top{padding-bottom:8px}
-}
-
-/* desktop */
-@media(min-width:860px){
-  .mail{grid-template-columns:340px minmax(0,1fr)}
-  .mail .view,.mail.has-sel .list{display:block}
-  .mail .empty{display:grid}
-  .mail.has-sel .empty{display:none}
-  #list{max-height:68vh}
-  .view{min-height:420px}
-  #bBack{display:none}
-  .addr{padding:22px 24px}
-}
 @media(max-width:520px){.arow{flex-direction:column;align-items:stretch}.arow .btn{width:100%}.live{margin-left:0}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
@@ -304,3 +286,152 @@ body.reading .steps{display:none}
 .pill:hover{border-style:solid;border-color:var(--ac)}
 .pill:active{transform:scale(.96)}
 @media(max-width:520px){.tools .btn{white-space:nowrap;padding:7px 10px}.tools .btn::before{margin-right:5px}}
+
+
+/* ===== v4: tata letak 3 panel ala Proton Mail / iCloud (menu samping, daftar, panel baca) ===== */
+:root{--ac-soft:color-mix(in srgb,var(--ac) 11%,transparent);--hover:color-mix(in srgb,var(--tx) 6%,transparent);--shadow:0 1px 2px rgba(28,25,23,.05),0 24px 60px -24px rgba(49,46,129,.28)}
+:root[data-theme="dark"]{--shadow:0 1px 2px rgba(0,0,0,.45),0 24px 60px -24px rgba(0,0,0,.8)}
+.home .top,.home .app,.home footer{max-width:1320px}
+.home .app{padding-bottom:0}
+.ico-btn::before{content:"";display:inline-block;width:18px;height:18px;flex:none;background:currentColor;-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
+.ico-btn:disabled{opacity:.3;cursor:default}.ico-btn:disabled:hover{background:var(--sf)}
+.ico-btn.d{color:var(--er)}
+#bSide{--i:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%23000%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M3%204h18v16H3zM9%204v16%27%2F%3E%3C%2Fsvg%3E")}#bSideClose{--i:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%23000%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M6%206l12%2012M18%206L6%2018%27%2F%3E%3C%2Fsvg%3E")}#vPrev{--i:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%23000%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M18%2015l-6-6-6%206%27%2F%3E%3C%2Fsvg%3E")}#vNext{--i:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%23000%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M6%209l6%206%206-6%27%2F%3E%3C%2Fsvg%3E")}#vUnread{--i:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%23000%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M4%205h16v14H4zM4%207l8%206%208-6%27%2F%3E%3C%2Fsvg%3E")}#vDel{--i:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%23000%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M3%206h18M8%206V4h8v2M6%206l1%2014h10l1-14M10%2011v5M14%2011v5%27%2F%3E%3C%2Fsvg%3E")}
+
+.shell{position:relative;display:grid;grid-template-columns:minmax(0,1fr);height:calc(100dvh - 112px);min-height:540px;max-height:1000px;background:var(--sf);border:1px solid var(--bd);border-radius:20px;box-shadow:var(--shadow);overflow:hidden}
+.steps{margin-bottom:12px}
+
+/* menu samping */
+.side{display:flex;flex-direction:column;gap:14px;padding:14px 12px 12px;background:var(--sf2);border-right:1px solid var(--bd);overflow-y:auto;min-height:0}
+.sb-hd{display:none;align-items:center;justify-content:space-between;padding:0 0 0 6px}
+.sb-brand{font-weight:650;letter-spacing:-.01em}
+.side .addr{background:var(--sf);border:1px solid var(--bd);border-radius:14px;padding:14px}
+.side .lbl{font-size:12px;margin:0 0 4px}
+.side #addr{font-size:16px;line-height:1.3;margin-bottom:12px}
+.side #bCopy{width:100%;justify-content:center}
+.side .doms{margin-top:12px}
+.side .weak{flex-direction:column;align-items:stretch;font-size:13px}
+.side .weak .btn{width:100%}
+.folders{display:flex;flex-direction:column;gap:2px}
+.folders button{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;border-radius:10px;padding:8px 12px;font-size:14px;color:var(--tx);cursor:pointer;text-align:left;min-height:40px}
+.folders button::before{content:"";width:18px;height:18px;flex:none;background:currentColor;opacity:.7;-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
+.folders button span{flex:1}
+.folders button b{font-size:12px;font-weight:600;color:var(--mu);min-width:20px;text-align:right}
+.folders button:hover{background:var(--hover)}
+.folders button.on{background:var(--ac-soft);color:var(--ac);font-weight:600}
+.folders button.on::before{opacity:1}.folders button.on b{color:var(--ac)}
+.folders [data-c=""]{--i:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%23000%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M22%2012h-6l-2%203h-4l-2-3H2M5.5%205.1L2%2012v6a2%202%200%20002%202h16a2%202%200%20002-2v-6l-3.5-6.9A2%202%200%200016.8%204H7.2a2%202%200%2000-1.7%201.1z%27%2F%3E%3C%2Fsvg%3E")}.folders [data-c="otp"]{--i:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%23000%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M5%2011h14v10H5zM8%2011V7a4%204%200%20018%200v4%27%2F%3E%3C%2Fsvg%3E")}.folders [data-c="verify"]{--i:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%23000%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M12%2022s8-4%208-10V5l-8-3-8%203v7c0%206%208%2010%208%2010zM9%2012l2%202%204-4%27%2F%3E%3C%2Fsvg%3E")}.folders [data-c="promo"]{--i:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%23000%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M20.6%2013.4l-7.2%207.2a2%202%200%2001-2.8%200L2%2012V2h10l8.6%208.6a2%202%200%20010%202.8zM7%207h.01%27%2F%3E%3C%2Fsvg%3E")}.folders [data-c="other"]{--i:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%23000%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M22%2019a2%202%200%2001-2%202H4a2%202%200%2001-2-2V5a2%202%200%20012-2h5l2%203h9a2%202%200%20012%202z%27%2F%3E%3C%2Fsvg%3E")}
+.sb-lbl{margin:0 12px -8px;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--mu)}
+.side .tools{display:flex;flex-direction:column;gap:2px;margin:0}
+.side .tools .more{display:contents}
+.side .tools .btn{display:flex;align-items:center;justify-content:flex-start;width:100%;border:0;background:none;border-radius:10px;padding:8px 12px;min-height:40px;font-size:14px;font-weight:500;text-align:left;white-space:nowrap}
+.side .tools .btn:hover{background:var(--hover)}
+.side .tools .btn::before{width:18px;height:18px;margin-right:10px;opacity:.7}
+.side .tools .btn.d{color:var(--er)}
+.side .meter{margin:auto 0 0;padding:12px 12px 2px;border-top:1px solid var(--bd);flex-direction:column;align-items:stretch;flex-wrap:nowrap;gap:6px}
+.side .track{flex:none;width:100%}
+.side .live{margin-left:0}
+.scrim{position:fixed;inset:0;z-index:55;background:rgba(0,0,0,.42)}
+
+/* daftar + panel baca */
+.mail{display:grid;grid-template-columns:minmax(0,1fr);gap:0;margin:0;height:100%;min-height:0;align-items:stretch}
+.list,.view{background:var(--sf);border:0;border-radius:0;min-width:0;min-height:0;height:100%;overflow:hidden}
+.list{display:flex;flex-direction:column}
+.view{overflow:auto;overscroll-behavior:contain}
+.lhead{display:flex;align-items:center;gap:10px;padding:14px 14px 4px}
+.lhead .lt{flex:1;min-width:0}
+.lhead h2{margin:0;font-size:19px;letter-spacing:-.015em;line-height:1.2}
+.lhead small{display:block;min-height:1.1em;color:var(--mu);font-size:12.5px}
+.lhead .ico-btn{border-color:transparent;background:none}.lhead .ico-btn:hover{background:var(--hover)}
+.amini{display:flex;gap:8px;align-items:center;margin:10px 14px 0;padding:6px 6px 6px 12px;border:1px solid var(--bd);border-radius:12px;background:var(--sf2)}
+.amini output{flex:1;min-width:0;font-weight:600;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.amini .btn{min-height:34px;padding:4px 14px;font-size:13px}
+.find{padding:10px 14px 10px}
+.find input{border-radius:12px;background:var(--sf2);border-color:transparent;padding-left:14px}
+.find input:focus{background:var(--sf);border-color:var(--ac)}
+#list{flex:1;min-height:0;max-height:none;overflow-y:auto;overscroll-behavior:contain;border-top:1px solid var(--bd)}
+#list li+li{border-top:0}
+.grp{position:sticky;top:0;z-index:2;padding:8px 16px 5px;font-size:11px;font-weight:650;letter-spacing:.06em;text-transform:uppercase;color:var(--mu);background:color-mix(in srgb,var(--sf) 90%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.item{padding:12px 16px 12px 14px;border-bottom:1px solid var(--bd);gap:12px;transition:background .12s}
+.item .av{width:38px;height:38px;font-size:15px}
+.item.on{background:var(--ac-soft);box-shadow:inset 3px 0 0 var(--ac)}
+.item:hover:not(.on){background:var(--hover)}
+.empty{display:none;height:100%;min-height:0;padding:40px 24px}
+.empty .eico{width:84px;height:84px;color:var(--ac);margin:0 auto 10px;display:block}
+
+/* panel baca */
+.msg{padding:0 clamp(16px,3vw,32px) 32px}
+.msg>:not(.mb){max-width:860px}
+.mb{margin:0 calc(-1*clamp(16px,3vw,32px)) 18px;padding:10px clamp(16px,3vw,32px);gap:4px;background:color-mix(in srgb,var(--sf) 92%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.mb .ico-btn{border-color:transparent;background:none;width:38px;height:38px}.mb .ico-btn:hover{background:var(--hover)}.mb .ico-btn:disabled:hover{background:none}
+.msg h2{font-size:clamp(19px,2.4vw,24px);margin:0 0 16px;letter-spacing:-.02em}
+.who2{align-items:flex-start;gap:12px;padding-bottom:16px;margin-bottom:16px;border-bottom:1px solid var(--bd)}
+.who2 .av{width:42px;height:42px;font-size:17px}
+.who2 b{font-size:15px}
+.who2 small{margin-top:1px}
+.who2 .rt{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex:none;text-align:right}
+#vWhen{font-size:12.5px;color:var(--mu)}
+.codebox{border-radius:14px;background:var(--ac-soft);border-color:color-mix(in srgb,var(--ac) 25%,var(--bd))}
+.paper{border-radius:14px;box-shadow:0 1px 2px rgba(28,25,23,.05)}
+.seg{margin-bottom:10px}
+
+/* HP dan tablet */
+@media(min-width:860px){
+  .mail{grid-template-columns:minmax(300px,370px) minmax(0,1fr)}
+  .list{border-right:1px solid var(--bd)}
+  .mail .view,.mail.has-sel .view{display:block}
+  .mail.has-sel .list{display:flex}
+  .mail .empty{display:grid;place-items:center}
+  .mail.has-sel .empty{display:none}
+  #bBack{display:none}
+}
+@media(min-width:1100px){
+  .shell{grid-template-columns:272px minmax(0,1fr)}
+  #bSide,.amini{display:none}
+}
+@media(max-width:1099px){
+  .side{position:fixed;z-index:60;top:0;bottom:0;left:0;width:min(86vw,320px);transform:translateX(-104%);transition:transform .22s ease;box-shadow:var(--shadow);border-right:0}
+  body.drawer .side{transform:none}
+  .sb-hd{display:flex}
+}
+@media(max-width:859px){
+  body.reading .info,body.reading footer,body.reading .steps{display:none}
+  .mail.has-sel .view{display:block}
+  .view .mb{padding-top:8px;padding-bottom:8px}
+}
+@media(max-width:640px){
+  .home .app{padding:0}
+  .home .steps{margin:0 12px 10px}
+  .shell{height:calc(100dvh - 78px);min-height:480px;border-radius:0;border-width:1px 0;box-shadow:none}
+  body.reading .shell{height:calc(100dvh - 70px)}
+  .info{padding:0 16px}
+  .who2 .rt{align-items:flex-end}
+}
+@media(prefers-reduced-motion:reduce){.side{transition:none}}
+
+/* rapikan: spanduk "mudah ditebak" dan chip domain di menu samping, baris lebih padat */
+.side .weak span{flex:none}
+.side .dchip{min-height:32px;padding:4px 11px;font-size:12.5px}
+.side .doms .dl{width:100%}
+.folders button,.side .tools .btn{min-height:38px}
+@media(max-height:820px) and (min-width:1100px){.side{gap:10px}.folders button,.side .tools .btn{min-height:34px;padding-top:5px;padding-bottom:5px}}
+
+/* alamat: nama di baris sendiri, domain di bawahnya (tidak terpotong di tengah kata) */
+.side #addr{font-size:17px;overflow-wrap:anywhere;word-break:normal;margin-bottom:12px}
+.side #addr span{display:block;font-size:13.5px;margin-top:1px}
+.side{gap:10px}
+.side .addr{padding:14px 14px 12px}
+.folders button,.side .tools .btn{min-height:36px}
+.side .meter{padding-top:10px}
+/* sidebar lebih padat di desktop supaya meter batas ikut terlihat */
+.side .doms{margin-top:10px}
+.side .doms .dl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media(min-width:1100px){
+  .shell{height:calc(100dvh - 104px)}
+  .folders button,.side .tools .btn{min-height:34px;padding-top:5px;padding-bottom:5px}
+  .side{gap:8px}
+  .sb-lbl{margin-bottom:-6px}
+}
+/* saat panduan 3 langkah tampil, panel email sedikit lebih pendek agar tidak terpotong */
+.steps:not([hidden])+.shell{height:calc(100dvh - 170px)}
+@media(max-width:640px){.steps:not([hidden])+.shell{height:calc(100dvh - 156px)}}

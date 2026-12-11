@@ -27,7 +27,7 @@
 <link rel="stylesheet" href="/style.css">
 <script src="/theme.js"></script>
 </head>
-<body>
+<body class="home">
 
 <header class="top">
   <a class="brand" href="/" aria-label="GoWithDME Temp Mail"><i><svg viewBox="0 0 32 32" fill="none" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"><path d="M5 10l11 8 11-8M5 10v12h22V10z"/></svg></i>Temp Mail</a>
@@ -37,104 +37,118 @@
 
 <main class="app">
   <ol class="steps" id="steps" hidden><li><b>1</b><span data-i18n="step1">Copy your address</span></li><li><b>2</b><span data-i18n="step2">Paste it into the signup form</span></li><li><b>3</b><span data-i18n="step3">Your code appears here</span></li></ol>
-  <section class="card addr" aria-label="Your temporary address">
-    <p class="lbl" data-i18n="addr_label">Your temporary address</p>
-    <div class="arow">
-      <output id="addr" aria-live="polite">Generating…</output>
-      <button id="bCopy" class="btn p" type="button" data-i18n="copy">Copy</button>
-    </div>
-    <div class="doms" id="doms" hidden><span class="dl" data-i18n="dom_label">Domain</span><div id="domBtns" role="group" data-i18n-aria="dom_aria" aria-label="Email domain"></div></div>
-    <p class="sec" id="sec" hidden><span class="dot"></span><span id="secTxt"></span></p>
-    <div class="weak" id="weak" role="alert" hidden><span data-i18n="weak_msg">This name is short and easy to guess. Anyone who guesses it can read your codes.</span><button id="bSecure" class="btn p" type="button" data-i18n="use_secure">Use a secure address</button></div>
-    <div class="tools" id="tools">
-      <button id="bNew" class="btn" type="button" data-i18n="btn_new">New</button>
-      <button id="bRefresh" class="btn" type="button" data-i18n="btn_refresh">Refresh</button>
-      <button id="bMore" class="btn more-btn" type="button" aria-expanded="false" aria-controls="moreBox" data-i18n="btn_more">More</button>
-      <div class="more" id="moreBox">
-        <button id="bChange" class="btn" type="button" data-i18n="btn_change">Change</button>
-        <button id="bAlert" class="btn" type="button" aria-pressed="true" data-i18n-title="alerts_title" title="Sound and vibration when a new email arrives">Alerts: on</button>
-        <button id="bQR" class="btn" type="button" data-i18n="btn_qr">QR code</button>
-        <button id="bInstall" class="btn" type="button" data-i18n="btn_install" hidden>Install app</button>
-        <button id="bClear" class="btn d" type="button" data-i18n="btn_clear">Clear</button>
-      </div>
-    </div>
-    <div class="meter" aria-label="Inbox limits">
-      <span class="cnt"><b id="cnt">0</b> / <span id="cap">20</span> <span data-i18n="messages">messages</span></span>
-      <span class="track"><i id="bar"></i></span>
-      <span class="ttl" id="ttl">Auto-deletes after 24h</span>
-      <span class="live"><i></i><small id="stat" role="status">Not checked yet</small></span>
-    </div>
-  </section>
-
-  <section class="mail" id="mail">
-    <aside class="list" aria-label="Inbox">
-      <div class="find"><input id="q" type="search" placeholder="Search sender or subject" aria-label="Search inbox" data-i18n-ph="search_ph" data-i18n-aria="search_aria" autocomplete="off" spellcheck="false"></div>
-      <div class="chips" id="chips" role="group" aria-label="Filter by type">
-        <button class="on" data-c="" type="button"><span data-i18n="c_all">All</span> <b>0</b></button>
+  <div class="shell" id="shell">
+    <aside class="side" id="side" aria-label="Mailbox">
+      <div class="sb-hd"><span class="sb-brand">Temp Mail</span><button id="bSideClose" class="ico-btn" type="button" data-i18n-aria="close" data-i18n-title="close" aria-label="Close" title="Close"></button></div>
+      <section class="addr" aria-label="Your temporary address">
+        <p class="lbl" data-i18n="addr_label">Your temporary address</p>
+        <output id="addr" aria-live="polite">Generating…</output>
+        <button id="bCopy" class="btn p" type="button" data-i18n="copy">Copy</button>
+        <div class="doms" id="doms" hidden><span class="dl" data-i18n="dom_label">Domain</span><div id="domBtns" role="group" data-i18n-aria="dom_aria" aria-label="Email domain"></div></div>
+        <p class="sec" id="sec" hidden><span class="dot"></span><span id="secTxt"></span></p>
+        <div class="weak" id="weak" role="alert" hidden><span data-i18n="weak_msg">This name is short and easy to guess. Anyone who guesses it can read your codes.</span><button id="bSecure" class="btn p" type="button" data-i18n="use_secure">Use a secure address</button></div>
+      </section>
+      <nav class="folders" id="chips" role="group" aria-label="Filter by type" data-i18n-aria="filter_aria">
+        <button class="on" data-c="" type="button"><span data-i18n="f_inbox">Inbox</span> <b>0</b></button>
         <button data-c="otp" type="button"><span data-i18n="c_otp">Codes</span> <b>0</b></button>
         <button data-c="verify" type="button"><span data-i18n="c_verify">Verify</span> <b>0</b></button>
         <button data-c="promo" type="button"><span data-i18n="c_promo">Promo</span> <b>0</b></button>
         <button data-c="other" type="button"><span data-i18n="c_other">Other</span> <b>0</b></button>
+      </nav>
+      <p class="sb-lbl" data-i18n="f_tools">Tools</p>
+      <div class="tools" id="tools">
+        <button id="bNew" class="btn" type="button" data-i18n="f_new">New address</button>
+        <button id="bMore" class="btn more-btn" type="button" aria-expanded="false" aria-controls="moreBox" data-i18n="btn_more" hidden>More</button>
+        <div class="more" id="moreBox">
+          <button id="bChange" class="btn" type="button" data-i18n="btn_change">Change</button>
+          <button id="bAlert" class="btn" type="button" aria-pressed="true" data-i18n-title="alerts_title" title="Sound and vibration when a new email arrives">Alerts: on</button>
+          <button id="bQR" class="btn" type="button" data-i18n="btn_qr">QR code</button>
+          <button id="bInstall" class="btn" type="button" data-i18n="btn_install" hidden>Install app</button>
+          <button id="bClear" class="btn d" type="button" data-i18n="btn_clear">Clear</button>
+        </div>
       </div>
-      <ul id="list"></ul>
+      <div class="meter" aria-label="Inbox limits">
+        <span class="cnt"><b id="cnt">0</b> / <span id="cap">20</span> <span data-i18n="messages">messages</span></span>
+        <span class="track"><i id="bar"></i></span>
+        <span class="ttl" id="ttl">Auto-deletes after 24h</span>
+        <span class="live"><i></i><small id="stat" role="status">Not checked yet</small></span>
+      </div>
     </aside>
+    <div class="scrim" id="scrim" hidden></div>
 
-    <article class="view" id="view" aria-live="polite">
-      <div class="empty" id="vEmpty">
-        <div>
-          <p><b data-i18n="empty_t">Select an email to read it</b></p>
-          <p data-i18n="empty_p">The inbox refreshes every 10 seconds. Codes and verification links are picked out for you.</p>
-          <p class="warn" data-i18n="empty_warn">Do not use for banking or sensitive accounts.</p>
-          <p><button id="vCopyAddr" class="btn p" type="button" data-i18n="copy_addr">Copy address</button></p>
+    <section class="mail" id="mail">
+      <aside class="list" aria-label="Inbox">
+        <div class="lhead">
+          <button id="bSide" class="ico-btn" type="button" aria-expanded="false" aria-controls="side" data-i18n-aria="side_aria" data-i18n-title="side_aria" aria-label="Mailbox menu" title="Mailbox menu"></button>
+          <div class="lt"><h2 id="lTitle">Inbox</h2><small id="lSub"></small></div>
+          <button id="bRefresh" class="ico-btn" type="button" data-i18n-aria="btn_refresh" data-i18n-title="btn_refresh" aria-label="Refresh" title="Refresh"></button>
         </div>
-      </div>
-      <div class="msg" id="vBody" hidden>
-        <div class="mb">
-          <button id="bBack" class="btn" type="button" data-i18n="back">&larr; Back</button>
-          <span class="sp"></span>
-          <button id="vDel" class="btn d" type="button" data-i18n="del">Delete</button>
+        <div class="amini"><output id="addrMini"></output><button id="bCopy2" class="btn p" type="button" data-i18n="copy">Copy</button></div>
+        <div class="find"><input id="q" type="search" placeholder="Search sender or subject" aria-label="Search inbox" data-i18n-ph="search_ph" data-i18n-aria="search_aria" autocomplete="off" spellcheck="false"></div>
+        <ul id="list"></ul>
+      </aside>
+
+      <article class="view" id="view" aria-live="polite">
+        <div class="empty" id="vEmpty">
+          <div>
+            <svg class="eico" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="32" cy="32" r="29" opacity=".18" fill="currentColor" stroke="none"/><path d="M16 24l16 12 16-12M16 24v18h32V24z"/></svg>
+            <p><b data-i18n="empty_t">Select an email to read it</b></p>
+            <p data-i18n="empty_p">The inbox refreshes every 10 seconds. Codes and verification links are picked out for you.</p>
+            <p class="warn" data-i18n="empty_warn">Do not use for banking or sensitive accounts.</p>
+            <p><button id="vCopyAddr" class="btn p" type="button" data-i18n="copy_addr">Copy address</button></p>
+          </div>
         </div>
-        <h2 id="vSub"></h2>
-        <div class="who2">
-          <span class="av" id="vAv"></span>
-          <div><b id="vFrom"></b><small id="vMeta"></small></div>
-          <span class="tag" id="vTag"></span>
+        <div class="msg" id="vBody" hidden>
+          <div class="mb">
+            <button id="bBack" class="btn" type="button" data-i18n="back">&larr; Back</button>
+            <span class="sp"></span>
+            <button id="vPrev" class="ico-btn" type="button" data-i18n-aria="prev_mail" data-i18n-title="prev_mail" aria-label="Newer email" title="Newer email"></button>
+            <button id="vNext" class="ico-btn" type="button" data-i18n-aria="next_mail" data-i18n-title="next_mail" aria-label="Older email" title="Older email"></button>
+            <button id="vUnread" class="ico-btn" type="button" data-i18n-aria="mark_unread" data-i18n-title="mark_unread" aria-label="Mark as unread" title="Mark as unread"></button>
+            <button id="vDel" class="ico-btn d" type="button" data-i18n-aria="del" data-i18n-title="del" aria-label="Delete" title="Delete"></button>
+          </div>
+          <h2 id="vSub"></h2>
+          <div class="who2">
+            <span class="av" id="vAv"></span>
+            <div><b id="vFrom"></b><small id="vMeta"></small><small id="vTo"></small></div>
+            <div class="rt"><span id="vWhen"></span><span class="tag" id="vTag"></span></div>
+          </div>
+          <p class="trust" id="vTrust" hidden></p>
+          <div class="codebox" id="vOtpBox" hidden>
+            <div><small data-i18n="otp_label">Verification code</small><code id="vOtpCode"></code></div>
+            <button id="vOtp" class="btn p" type="button" data-i18n="copy_code">Copy code</button>
+          </div>
+          <div class="goRow" id="vGoRow" hidden>
+            <a class="btn p go" id="vGo" href="#" target="_blank" rel="noopener noreferrer nofollow"></a>
+            <button class="btn" id="vGoCopy" type="button" data-i18n="copy_link" data-i18n-aria="copy_link" aria-label="Copy link">Copy link</button>
+          </div>
+          <div class="seg" id="vSeg" role="tablist" aria-label="Message view" hidden>
+            <button type="button" role="tab" data-v="rich" class="on" data-i18n="tab_msg">Message</button>
+            <button type="button" role="tab" data-v="text" data-i18n="tab_text">Plain text</button>
+          </div>
+          <div class="skel" id="vLoad" hidden><i></i><i></i><i></i><i></i></div>
+          <div class="err" id="vErr" hidden><p id="vErrT"></p><button class="btn" id="vRetry" type="button" data-i18n="retry">Try again</button></div>
+          <div class="imgbar" id="vImgBar" hidden><span data-i18n="img_note">Remote images are blocked so the sender cannot tell you opened this email.</span><button class="btn" id="vImgOn" type="button" data-i18n="show_img">Show images</button></div>
+          <div class="paper" id="vPaper" hidden><iframe id="vFrame" data-i18n-title="frame_title" title="Email content" sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox" referrerpolicy="no-referrer"></iframe></div>
+          <pre id="vText" hidden></pre>
+          <p class="cut" id="vCut" data-i18n="cut_note" hidden>This message was long, so the end was shortened.</p>
+          <div class="lk" id="vLinksWrap" hidden>
+            <h3 data-i18n="links_h">Links in this email</h3>
+            <div id="vLinks"></div>
+          </div>
+          <div class="lk" id="vAttWrap" hidden>
+            <h3 data-i18n="att_h">Attachments</h3>
+            <ul class="atts" id="vAtts"></ul>
+            <p class="note" data-i18n="att_note">Small attachments (up to 5 files, about 1 MB each) are kept for as long as the message and can be downloaded here. Larger ones are only listed. Open attachments with care.</p>
+          </div>
+          <details class="dt" id="vDetails">
+            <summary data-i18n="details">Message details</summary>
+            <dl id="vDl"></dl>
+          </details>
         </div>
-        <p class="trust" id="vTrust" hidden></p>
-        <div class="codebox" id="vOtpBox" hidden>
-          <div><small data-i18n="otp_label">Verification code</small><code id="vOtpCode"></code></div>
-          <button id="vOtp" class="btn p" type="button" data-i18n="copy_code">Copy code</button>
-        </div>
-        <div class="goRow" id="vGoRow" hidden>
-          <a class="btn p go" id="vGo" href="#" target="_blank" rel="noopener noreferrer nofollow"></a>
-          <button class="btn" id="vGoCopy" type="button" data-i18n="copy_link" data-i18n-aria="copy_link" aria-label="Copy link">Copy link</button>
-        </div>
-        <div class="seg" id="vSeg" role="tablist" aria-label="Message view" hidden>
-          <button type="button" role="tab" data-v="rich" class="on" data-i18n="tab_msg">Message</button>
-          <button type="button" role="tab" data-v="text" data-i18n="tab_text">Plain text</button>
-        </div>
-        <div class="skel" id="vLoad" hidden><i></i><i></i><i></i><i></i></div>
-        <div class="err" id="vErr" hidden><p id="vErrT"></p><button class="btn" id="vRetry" type="button" data-i18n="retry">Try again</button></div>
-        <div class="imgbar" id="vImgBar" hidden><span data-i18n="img_note">Remote images are blocked so the sender cannot tell you opened this email.</span><button class="btn" id="vImgOn" type="button" data-i18n="show_img">Show images</button></div>
-        <div class="paper" id="vPaper" hidden><iframe id="vFrame" data-i18n-title="frame_title" title="Email content" sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox" referrerpolicy="no-referrer"></iframe></div>
-        <pre id="vText" hidden></pre>
-        <p class="cut" id="vCut" data-i18n="cut_note" hidden>This message was long, so the end was shortened.</p>
-        <div class="lk" id="vLinksWrap" hidden>
-          <h3 data-i18n="links_h">Links in this email</h3>
-          <div id="vLinks"></div>
-        </div>
-        <div class="lk" id="vAttWrap" hidden>
-          <h3 data-i18n="att_h">Attachments</h3>
-          <ul class="atts" id="vAtts"></ul>
-          <p class="note" data-i18n="att_note">Small attachments (up to 5 files, about 1 MB each) are kept for as long as the message and can be downloaded here. Larger ones are only listed. Open attachments with care.</p>
-        </div>
-        <details class="dt" id="vDetails">
-          <summary data-i18n="details">Message details</summary>
-          <dl id="vDl"></dl>
-        </details>
-      </div>
-    </article>
-  </section>
+      </article>
+    </section>
+  </div>
 
   <section class="info">
     <details><summary data-i18n="faq1_q">How it works</summary><p data-i18n="faq1_a">Copy your address, use it on any signup form, then open the message here. Codes and verification links are picked out for you. Messages are deleted automatically.</p></details>

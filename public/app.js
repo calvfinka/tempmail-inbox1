@@ -27,7 +27,7 @@ if (window.TM) window.TM.init();
 function unsubTxt(n) { return n === 1 ? T("unsub_one") : T("unsub_many", { n: n }); }
 var st = { local: "", dom: DOMAIN, cut: 0, hid: [], read: [] };
 var mails = [], sel = null, shown = null, busy = false, timer = null, filt = "", query = "", LIMIT = 20, TTL = 24;
-var freshAt = {}, bodies = {}, known = null, imgOK = false, viewMode = "rich", cur = null, curBody = null, fitT = null;
+var freshAt = {}, bodies = {}, known = null, imgOK = false, viewMode = "rich", cur = null, curBody = null, fitT = null, navList = [];
 
 /* ---------- state ---------- */
 function save() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }
@@ -118,7 +118,10 @@ function drawChips(vis) {
     var c = b.dataset.c;
     b.querySelector("b").textContent = n[c];
     b.classList.toggle("on", c === filt);
+    if (c === filt) { var lt = $("lTitle"), sp = b.querySelector("span"); if (lt && sp) lt.textContent = sp.textContent; }
   });
+  var ls = $("lSub"), u = unreadCount(vis);
+  if (ls) ls.textContent = u ? T("unread_n", { n: u }) : "";
 }
 function drawMeter() {
   $("cnt").textContent = mails.length;
@@ -129,6 +132,13 @@ function drawMeter() {
   var f = $("faqTtl"); if (f) f.textContent = T("faq2_a", { max: LIMIT, n: TTL });
 }
 var CLIP = '<svg viewBox="0 0 24 24"><path d="M21 12.5l-8.6 8.6a5.5 5.5 0 01-7.8-7.8l9-9a3.7 3.7 0 015.2 5.2l-9 9a1.8 1.8 0 01-2.6-2.6l8.3-8.3"/></svg>';
+
+function groupOf(ts) {
+  var d = new Date(ts), n = new Date(), y = new Date(n.getFullYear(), n.getMonth(), n.getDate() - 1);
+  if (d.toDateString() === n.toDateString()) return "g_today";
+  if (d.toDateString() === y.toDateString()) return "g_yday";
+  return "g_older";
+}
 
 function renderList() {
   var all = visible(), ul = $("list");
@@ -160,7 +170,11 @@ function renderList() {
     }
     ul.appendChild(li);
   }
+  navList = vis;
+  var lastG = "";
   vis.forEach(function (m) {
+    var g = groupOf(m.at);
+    if (g !== lastG) { lastG = g; var gh = el("li", "grp", T(g)); gh.setAttribute("role", "presentation"); ul.appendChild(gh); }
     var li = el("li");
     var btn = el("button", "item" + (m.at === sel ? " on" : "") + (freshAt[m.id] && Date.now() - freshAt[m.id] < 8000 ? " fresh" : "") + (st.read.indexOf(m.at) < 0 ? " unread" : ""));
     btn.type = "button";
@@ -187,6 +201,8 @@ function renderList() {
     ul.appendChild(li);
   });
   syncView();
+  var onEl = ul.querySelector(".item.on");
+  if (onEl && onEl.scrollIntoView) onEl.scrollIntoView({ block: "nearest" });
   var n = unreadCount(all);
   document.title = (n ? "(" + n + ") " : "") + BASE_TITLE;
 }
@@ -198,6 +214,8 @@ function syncView() {
   document.body.classList.toggle("reading", !!c);
   $("vEmpty").hidden = !!c;
   $("vBody").hidden = !c;
+  var ix = c ? navList.map(function (x) { return x.at; }).indexOf(c.at) : -1;
+  $("vPrev").disabled = ix <= 0; $("vNext").disabled = ix < 0 || ix >= navList.length - 1;
   if (c && shown !== c.at) { shown = c.at; showMail(c); }
 }
 
@@ -208,14 +226,15 @@ function showMail(m) {
   var av = $("vAv"), na = avatar(m.name, "av");
   na.id = "vAv"; av.parentNode.replaceChild(na, av);
   $("vFrom").textContent = m.name;
-  $("vMeta").textContent = m.from + " · " + fmtFull(m.at);
+  $("vMeta").textContent = m.from;
+  $("vWhen").textContent = fmtFull(m.at);
+  $("vTo").textContent = T("d_to") + ": " + (m.to || addr());
   var tg = $("vTag"); tg.className = "tag " + m.cat; tg.textContent = T("cat_" + m.cat);
   $("vOtpBox").hidden = !m.code; $("vOtpCode").textContent = m.code;
   ["vTrust", "vGoRow", "vSeg", "vImgBar", "vPaper", "vText", "vCut", "vLinksWrap", "vAttWrap", "vErr"].forEach(function (id) { $(id).hidden = true; });
   $("vDetails").hidden = true; $("vDetails").open = false;
   $("vLoad").hidden = false;
-  var v = $("view");
-  if (window.innerWidth < 860) window.scrollTo(0, v.getBoundingClientRect().top + window.pageYOffset - 8);
+  $("view").scrollTop = 0;
   fetchBody(m);
 }
 
@@ -401,6 +420,7 @@ function paintAddr() {
   var o = $("addr"); o.textContent = "";
   o.appendChild(document.createTextNode(st.local));
   o.appendChild(el("span", "", "@" + st.dom));
+  var am = $("addrMini"); if (am) am.textContent = addr();
   paintSec(); paintDoms();
 }
 function paintDoms() {
@@ -547,6 +567,35 @@ function wake() {
 /* ---------- events ---------- */
 $("bCopy").onclick = function () { copy(addr(), T("t_addr")); };
 $("vCopyAddr").onclick = function () { copy(addr(), T("t_addr")); };
+$("bCopy2").onclick = function () { copy(addr(), T("t_addr")); };
+
+/* ---------- menu samping (HP) + navigasi email ---------- */
+function drawer(o) {
+  document.body.classList.toggle("drawer", o);
+  $("scrim").hidden = !o;
+  $("bSide").setAttribute("aria-expanded", o ? "true" : "false");
+}
+$("bSide").onclick = function () { drawer(!document.body.classList.contains("drawer")); };
+$("bSideClose").onclick = function () { drawer(false); };
+$("scrim").onclick = function () { drawer(false); };
+$("side").addEventListener("click", function (e) {
+  var b = e.target.closest ? e.target.closest("button") : null;
+  if (b && window.innerWidth < 1100 && b.id !== "bCopy" && b.id !== "bAlert") drawer(false);
+});
+function step(d) {
+  if (!navList.length) return;
+  var ix = navList.map(function (x) { return x.at; }).indexOf(sel);
+  var t = ix < 0 ? (d > 0 ? 0 : -1) : ix + d;
+  if (t >= 0 && t < navList.length) select(navList[t].at);
+}
+function markUnread() {
+  if (sel === null) return;
+  var i = st.read.indexOf(sel); if (i > -1) { st.read.splice(i, 1); save(); }
+  toast(T("t_unread")); back();
+}
+$("vPrev").onclick = function () { step(-1); };
+$("vNext").onclick = function () { step(1); };
+$("vUnread").onclick = markUnread;
 $("bSecure").onclick = function () { setAddr(rnd()); toast(T("t_new")); };
 if ($("bMenu")) $("bMenu").onclick = function () {
   var o = !document.querySelector(".top").classList.contains("nav-open");
@@ -599,7 +648,21 @@ $("vSeg").onclick = function (e) {
 };
 window.addEventListener("resize", function () { clearTimeout(fitT); fitT = setTimeout(fit, 150); });
 document.addEventListener("keydown", function (e) {
+  if (e.key === "Escape" && document.body.classList.contains("drawer")) { drawer(false); return; }
   if (e.key === "Escape" && sel !== null && !$("dlg").open) back();
+});
+/* pintasan papan ketik (desktop): j/k atau panah = email berikutnya/sebelumnya, u = belum dibaca, Delete = hapus, / = cari */
+document.addEventListener("keydown", function (e) {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  var t = e.target, tag = t && t.tagName;
+  if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (t && t.isContentEditable)) return;
+  if ($("dlg").open || $("qrDlg").open) return;
+  var k = e.key;
+  if (k === "j" || (k === "ArrowDown" && sel !== null)) { e.preventDefault(); step(1); }
+  else if (k === "k" || (k === "ArrowUp" && sel !== null)) { e.preventDefault(); step(-1); }
+  else if (k === "u" && sel !== null) { e.preventDefault(); markUnread(); }
+  else if ((k === "Delete" || k === "#") && sel !== null) { e.preventDefault(); $("vDel").click(); }
+  else if (k === "/") { e.preventDefault(); $("q").focus(); }
 });
 
 var dlg = $("dlg");
