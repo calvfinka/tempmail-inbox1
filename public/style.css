@@ -435,3 +435,5 @@ body.reading .steps{display:none}
 /* saat panduan 3 langkah tampil, panel email sedikit lebih pendek agar tidak terpotong */
 .steps:not([hidden])+.shell{height:calc(100dvh - 170px)}
 @media(max-width:640px){.steps:not([hidden])+.shell{height:calc(100dvh - 156px)}}
+
+.adbox{max-width:1040px;margin:18px auto 0;padding:0 16px;text-align:center;min-height:120px}.adbox small{display:block;color:var(--mu);font-size:11px;margin-bottom:4px}
