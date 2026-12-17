@@ -222,6 +222,8 @@ D.hi = {
 
 function pick() {
   var s = null;
+  var f = document.documentElement.getAttribute("data-force-lang");
+  if (f && D[f]) return f;
   try { s = localStorage.getItem(KEY); } catch (e) {}
   if (s && D[s]) return s;
   var nav = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || "en"]);
@@ -253,6 +255,7 @@ function set(l) {
   if (!D[l]) return;
   lang = l;
   try { localStorage.setItem(KEY, l); } catch (e) {}
+  if (document.documentElement.getAttribute("data-force-lang") && l !== "id") { location.href = "/"; return; }
   apply();
   if (typeof TM.onChange === "function") TM.onChange(l);
 }
