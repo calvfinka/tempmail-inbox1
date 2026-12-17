@@ -10,6 +10,7 @@
 			"id": "2f042685489e4ce19e2959390aecf211"
 		}
 	],
+	"d1_databases": [{ "binding": "STATS", "database_name": "tempmail-stats", "database_id": "2010f4c4-afc9-4b8f-9313-eb00a22980da" }],
 	"assets": {
 		"binding": "ASSETS",
 		"directory": "./public",
