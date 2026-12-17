@@ -10,6 +10,7 @@ export interface Env {
   MAIL_DOMAIN: string; // domain utama (bawaan)
   MAIL_DOMAINS?: string; // daftar domain dipisah koma; bila kosong hanya MAIL_DOMAIN
   ADMIN_ORIGIN: string;
+  STATS?: D1Database; // statistik kunjungan (angka agregat saja)
   SUPABASE_URL: string;
   SUPABASE_ANON_KEY: string;
   // Pembatas laju (opsional: bila binding tidak ada, pembatasan dilewati)
@@ -270,6 +271,25 @@ export function dispositionOf(name: string): string {
   return 'attachment; filename="' + ascii + "\"; filename*=UTF-8''" + encodeURIComponent(clean);
 }
 
+/* ---------- kunjungan ---------- */
+async function hit(req: Request, env: Env): Promise<Response> {
+  const p = new URL(req.url).searchParams.get("p") || "";
+  const page = ["/", "/id/", "/es/", "/pt/"].includes(p) ? p : "lain";
+  const country = String((req as Request & { cf?: { country?: string } }).cf?.country || "??");
+  try {
+    await env.STATS?.prepare("INSERT INTO hits (day, country, page, n) VALUES (?1, ?2, ?3, 1) ON CONFLICT (day, country, page) DO UPDATE SET n = n + 1").bind(day(), country, page).run();
+  } catch (_) {}
+  return new Response(null, { status: 204 });
+}
+
+async function visits(env: Env) {
+  if (!env.STATS) return { error: "Database STATS belum dipasang" };
+  const since = day(Date.now() - 29 * 86400000);
+  const q = async (col: "day" | "country" | "page", tail: string) =>
+    (await env.STATS!.prepare(`SELECT ${col} AS k, SUM(n) AS n FROM hits WHERE day >= ?1 GROUP BY ${col} ${tail}`).bind(since).all()).results;
+  return { days: await q("day", "ORDER BY k DESC"), countries: await q("country", "ORDER BY n DESC LIMIT 15"), pages: await q("page", "ORDER BY n DESC") };
+}
+
 /* ---------- admin ---------- */
 async function isOwner(req: Request, env: Env): Promise<boolean> {
   const auth = req.headers.get("authorization") || "";
@@ -299,6 +319,8 @@ async function admin(req: Request, env: Env): Promise<Response> {
   }
 
   switch (b.aksi) {
+    case "kunjungan":
+      return reply(await visits(env));
     case "ringkas": {
       const days: string[] = [];
       for (let i = 0; i < 7; i++) days.push(day(Date.now() - i * 86400000));
@@ -395,6 +417,10 @@ export default {
   async fetch(req: Request, env: Env): Promise<Response> {
     const u = new URL(req.url);
 
+    if (u.pathname === "/api/hit" && req.method === "POST") {
+      if (!(await allowed(env.RL_IP, ip(req)))) return tooMany({});
+      return hit(req, env);
+    }
     if (u.pathname === "/admin") {
       if (req.method === "OPTIONS")
         return new Response(null, {

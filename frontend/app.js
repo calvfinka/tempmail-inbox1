@@ -752,3 +752,6 @@ if (restore()) { paintAddr(); renderList(); load(); }
 else { $("addr").textContent = T("addr_gen"); setAddr(rnd()); }
 loadDomains();
 })();
+
+/* hitung kunjungan: sekali per halaman per sesi */
+try { var hk = "tm_hit_" + location.pathname; if (!sessionStorage.getItem(hk)) { sessionStorage.setItem(hk, "1"); navigator.sendBeacon("/api/hit?p=" + encodeURIComponent(location.pathname)); } } catch (e) {}

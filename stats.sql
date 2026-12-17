@@ -1,0 +1,1 @@
+CREATE TABLE IF NOT EXISTS hits (day TEXT NOT NULL, country TEXT NOT NULL, page TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (day, country, page));
