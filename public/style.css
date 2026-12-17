@@ -450,3 +450,10 @@ code,.pill,.codebox code{font-family:var(--font);font-variant-numeric:tabular-nu
 .lhead #bSide:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
 @media(min-width:640px) and (max-width:1099px){.lhead #bSide{padding:0 18px 0 14px;font-size:15px}}
 @media(min-width:1100px){.lhead #bSide{display:none}}
+
+/* logo */
+.brand{font-size:19px;font-weight:750}
+.brand i{width:36px;height:36px;background:none}
+.brand i svg{width:36px;height:36px;stroke:none}
+.info h1{font-size:20px;margin:0 0 8px}
+.info>p{margin:0 0 16px;line-height:1.6}
