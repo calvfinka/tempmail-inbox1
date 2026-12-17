@@ -255,7 +255,7 @@ function set(l) {
   if (!D[l]) return;
   lang = l;
   try { localStorage.setItem(KEY, l); } catch (e) {}
-  if (document.documentElement.getAttribute("data-force-lang") && l !== "id") { location.href = "/"; return; }
+  if (document.documentElement.getAttribute("data-force-lang") && l !== document.documentElement.getAttribute("data-force-lang")) { location.href = /^(id|es|pt)$/.test(l) ? "/" + l + "/" : "/"; return; }
   apply();
   if (typeof TM.onChange === "function") TM.onChange(l);
 }

@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="pt" data-force-lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Temp Mail: Email Temporário Grátis | GoWithDME</title>
+<meta name="description" content="Crie um email temporário grátis e sem cadastro. Receba códigos OTP e de verificação. As mensagens são apagadas após 24 horas.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://tempmail.gowithdme.com/pt/">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="GoWithDME">
+<meta property="og:title" content="Temp Mail: Email Temporário Grátis | GoWithDME">
+<meta property="og:description" content="Crie um email temporário grátis e sem cadastro. Receba códigos OTP e de verificação. As mensagens são apagadas após 24 horas.">
+<meta property="og:url" content="https://tempmail.gowithdme.com/pt/">
+<meta property="og:image" content="https://tempmail.gowithdme.com/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://tempmail.gowithdme.com/og.png">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"GoWithDME Temp Mail","url":"https://tempmail.gowithdme.com/pt/","inLanguage":"pt","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","description":"Crie um email temporário grátis e sem cadastro. Receba códigos OTP e de verificação. As mensagens são apagadas após 24 horas.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@type":"Organization","name":"GoWithDME","url":"https://gowithdme.com/"}}
+</script>
+<link rel="alternate" hreflang="en" href="https://tempmail.gowithdme.com/">
+<link rel="alternate" hreflang="id" href="https://tempmail.gowithdme.com/id/">
+<link rel="alternate" hreflang="es" href="https://tempmail.gowithdme.com/es/">
+<link rel="alternate" hreflang="pt" href="https://tempmail.gowithdme.com/pt/">
+<link rel="alternate" hreflang="x-default" href="https://tempmail.gowithdme.com/">
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#4f46e5">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/style.css">
+<script src="/theme.js"></script>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8926061392028986" crossorigin="anonymous"></script></head>
+<body class="home">
+
+<header class="top">
+  <a class="brand" href="/" aria-label="GoWithDME Temp Mail"><i><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#4f46e5"/><rect x="5" y="8" width="22" height="16" rx="3" fill="#fff"/><path d="M7.5 11.5L16 18l8.5-6.5" fill="none" stroke="#4f46e5" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></i>Temp Mail</a>
+  <div class="hbtns"><button id="bTheme" class="ico-btn" type="button" aria-pressed="false" aria-label="Switch to dark mode" title="Switch to dark mode"></button><button id="bMenu" class="menu-btn" type="button" aria-expanded="false" aria-controls="nav" data-i18n-aria="menu_aria" aria-label="Menu"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>
+  <nav id="nav" aria-label="Main"><a href="https://boombastis.gowithdme.com/" rel="noopener">All tools</a><a href="/guides/" data-i18n="nav_guides">Guias</a><a href="/about" data-i18n="nav_about">Sobre</a><a href="/privacy" data-i18n="nav_privacy">Privacidade</a><select id="langSel" class="lang" data-i18n-aria="lang_aria" aria-label="Idioma"></select></nav>
+</header>
+
+<main class="app">
+  <ol class="steps" id="steps" hidden><li><b>1</b><span data-i18n="step1">Copie seu endereço</span></li><li><b>2</b><span data-i18n="step2">Cole no formulário de cadastro</span></li><li><b>3</b><span data-i18n="step3">Seu código aparece aqui</span></li></ol>
+  <div class="shell" id="shell">
+    <aside class="side" id="side" aria-label="Mailbox">
+      <div class="sb-hd"><span class="sb-brand">Temp Mail</span><button id="bSideClose" class="ico-btn" type="button" data-i18n-aria="close" data-i18n-title="close" aria-label="Fechar" title="Fechar"></button></div>
+      <section class="addr" aria-label="Your temporary address">
+        <p class="lbl" data-i18n="addr_label">Seu endereço temporário</p>
+        <output id="addr" aria-live="polite">Gerando…</output>
+        <button id="bCopy" class="btn p" type="button" data-i18n="copy">Copiar</button>
+        <div class="doms" id="doms" hidden><span class="dl" data-i18n="dom_label">Domain</span><div id="domBtns" role="group" data-i18n-aria="dom_aria" aria-label="Email domain"></div></div>
+        <p class="sec" id="sec" hidden><span class="dot"></span><span id="secTxt"></span></p>
+        <div class="weak" id="weak" role="alert" hidden><span data-i18n="weak_msg">This name is short and easy to guess. Anyone who guesses it can read your codes.</span><button id="bSecure" class="btn p" type="button" data-i18n="use_secure">Use a secure address</button></div>
+      </section>
+      <nav class="folders" id="chips" role="group" aria-label="Filtrar por tipo" data-i18n-aria="filter_aria">
+        <button class="on" data-c="" type="button"><span data-i18n="f_inbox">Caixa de entrada</span> <b>0</b></button>
+        <button data-c="otp" type="button"><span data-i18n="c_otp">Códigos</span> <b>0</b></button>
+        <button data-c="verify" type="button"><span data-i18n="c_verify">Verificar</span> <b>0</b></button>
+        <button data-c="promo" type="button"><span data-i18n="c_promo">Promo</span> <b>0</b></button>
+        <button data-c="other" type="button"><span data-i18n="c_other">Outros</span> <b>0</b></button>
+      </nav>
+      <p class="sb-lbl" data-i18n="f_tools">Ferramentas</p>
+      <div class="tools" id="tools">
+        <button id="bNew" class="btn" type="button" data-i18n="f_new">Novo endereço</button>
+        <button id="bMore" class="btn more-btn" type="button" aria-expanded="false" aria-controls="moreBox" data-i18n="btn_more" hidden>More</button>
+        <div class="more" id="moreBox">
+          <button id="bChange" class="btn" type="button" data-i18n="btn_change">Alterar</button>
+          <button id="bAlert" class="btn" type="button" aria-pressed="true" data-i18n-title="alerts_title" title="Som e vibração quando chegar um e-mail novo">Alerts: on</button>
+          <button id="bQR" class="btn" type="button" data-i18n="btn_qr">Código QR</button>
+          <button id="bInstall" class="btn" type="button" data-i18n="btn_install" hidden>Instalar app</button>
+          <button id="bClear" class="btn d" type="button" data-i18n="btn_clear">Limpar</button>
+        </div>
+      </div>
+      <div class="meter" aria-label="Inbox limits">
+        <span class="cnt"><b id="cnt">0</b> / <span id="cap">20</span> <span data-i18n="messages">mensagens</span></span>
+        <span class="track"><i id="bar"></i></span>
+        <span class="ttl" id="ttl">Auto-deletes after 24h</span>
+        <span class="live"><i></i><small id="stat" role="status">Not checked yet</small></span>
+      </div>
+    </aside>
+    <div class="scrim" id="scrim" hidden></div>
+
+    <section class="mail" id="mail">
+      <aside class="list" aria-label="Inbox">
+        <div class="lhead">
+          <button id="bSide" class="ico-btn" type="button" aria-expanded="false" aria-controls="side" data-i18n-aria="side_aria" data-i18n-title="side_aria" aria-label="Menu da caixa" title="Menu da caixa"><span data-i18n="menu_lbl">Menu</span></button>
+          <div class="lt"><h2 id="lTitle">Inbox</h2><small id="lSub"></small></div>
+          <button id="bRefresh" class="ico-btn" type="button" data-i18n-aria="btn_refresh" data-i18n-title="btn_refresh" aria-label="Atualizar" title="Atualizar"></button>
+        </div>
+        <div class="amini"><output id="addrMini"></output><button id="bCopy2" class="btn p" type="button" data-i18n="copy">Copiar</button></div>
+        <div class="find"><input id="q" type="search" placeholder="Buscar remetente ou assunto" aria-label="Buscar na caixa de entrada" data-i18n-ph="search_ph" data-i18n-aria="search_aria" autocomplete="off" spellcheck="false"></div>
+        <ul id="list"></ul>
+      </aside>
+
+      <article class="view" id="view" aria-live="polite">
+        <div class="empty" id="vEmpty">
+          <div>
+            <svg class="eico" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="32" cy="32" r="29" opacity=".18" fill="currentColor" stroke="none"/><path d="M16 24l16 12 16-12M16 24v18h32V24z"/></svg>
+            <p><b data-i18n="empty_t">Selecione um e-mail para lê-lo</b></p>
+            <p data-i18n="empty_p">A caixa de entrada é atualizada a cada 10 segundos. Códigos e links de verificação aparecem em destaque.</p>
+            <p class="warn" data-i18n="empty_warn">Não use para contas bancárias nem sensíveis.</p>
+            <p><button id="vCopyAddr" class="btn p" type="button" data-i18n="copy_addr">Copy address</button></p>
+          </div>
+        </div>
+        <div class="msg" id="vBody" hidden>
+          <div class="mb">
+            <button id="bBack" class="btn" type="button" data-i18n="back">← Voltar</button>
+            <span class="sp"></span>
+            <button id="vPrev" class="ico-btn" type="button" data-i18n-aria="prev_mail" data-i18n-title="prev_mail" aria-label="E-mail mais recente" title="E-mail mais recente"></button>
+            <button id="vNext" class="ico-btn" type="button" data-i18n-aria="next_mail" data-i18n-title="next_mail" aria-label="E-mail mais antigo" title="E-mail mais antigo"></button>
+            <button id="vUnread" class="ico-btn" type="button" data-i18n-aria="mark_unread" data-i18n-title="mark_unread" aria-label="Marcar como não lida" title="Marcar como não lida"></button>
+            <button id="vDel" class="ico-btn d" type="button" data-i18n-aria="del" data-i18n-title="del" aria-label="Excluir" title="Excluir"></button>
+          </div>
+          <h2 id="vSub"></h2>
+          <div class="who2">
+            <span class="av" id="vAv"></span>
+            <div><b id="vFrom"></b><small id="vMeta"></small><small id="vTo"></small></div>
+            <div class="rt"><span id="vWhen"></span><span class="tag" id="vTag"></span></div>
+          </div>
+          <p class="trust" id="vTrust" hidden></p>
+          <div class="codebox" id="vOtpBox" hidden>
+            <div><small data-i18n="otp_label">Código de verificação</small><code id="vOtpCode"></code></div>
+            <button id="vOtp" class="btn p" type="button" data-i18n="copy_code">Copiar código</button>
+          </div>
+          <div class="goRow" id="vGoRow" hidden>
+            <a class="btn p go" id="vGo" href="#" target="_blank" rel="noopener noreferrer nofollow"></a>
+            <button class="btn" id="vGoCopy" type="button" data-i18n="copy_link" data-i18n-aria="copy_link" aria-label="Copiar link">Copiar link</button>
+          </div>
+          <div class="seg" id="vSeg" role="tablist" aria-label="Message view" hidden>
+            <button type="button" role="tab" data-v="rich" class="on" data-i18n="tab_msg">Mensagem</button>
+            <button type="button" role="tab" data-v="text" data-i18n="tab_text">Texto simples</button>
+          </div>
+          <div class="skel" id="vLoad" hidden><i></i><i></i><i></i><i></i></div>
+          <div class="err" id="vErr" hidden><p id="vErrT"></p><button class="btn" id="vRetry" type="button" data-i18n="retry">Tentar de novo</button></div>
+          <div class="imgbar" id="vImgBar" hidden><span data-i18n="img_note">Imagens remotas estão bloqueadas para que o remetente não saiba que você abriu este e-mail.</span><button class="btn" id="vImgOn" type="button" data-i18n="show_img">Mostrar imagens</button></div>
+          <div class="paper" id="vPaper" hidden><iframe id="vFrame" data-i18n-title="frame_title" title="Conteúdo do e-mail" sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox" referrerpolicy="no-referrer"></iframe></div>
+          <pre id="vText" hidden></pre>
+          <p class="cut" id="vCut" data-i18n="cut_note" hidden>Esta mensagem era longa, então o final foi encurtado.</p>
+          <div class="lk" id="vLinksWrap" hidden>
+            <h3 data-i18n="links_h">Links neste e-mail</h3>
+            <div id="vLinks"></div>
+          </div>
+          <div class="lk" id="vAttWrap" hidden>
+            <h3 data-i18n="att_h">Anexos</h3>
+            <ul class="atts" id="vAtts"></ul>
+            <p class="note" data-i18n="att_note">Anexos pequenos (até 5 arquivos, cerca de 1 MB cada) ficam guardados enquanto a mensagem existir e podem ser baixados aqui. Os maiores só aparecem na lista. Abra anexos com cuidado.</p>
+          </div>
+          <details class="dt" id="vDetails">
+            <summary data-i18n="details">Detalhes da mensagem</summary>
+            <dl id="vDl"></dl>
+          </details>
+        </div>
+      </article>
+    </section>
+  </div>
+
+  <section class="info">
+    <h1>Temp Mail: email temporário grátis</h1>
+    <p class="vers"><a href="/">English</a> | <a href="/id/">Bahasa Indonesia</a> | <a href="/es/">Español</a> | <a href="/pt/">Português</a></p>
+    <p>O GoWithDME Temp Mail cria um endereço de email descartável na hora, sem cadastro e sem senha. Use para receber códigos de verificação sem encher sua caixa pessoal de propaganda. As mensagens são apagadas automaticamente após 24 horas. Não use em contas bancárias ou importantes.</p>
+    <details><summary data-i18n="faq1_q">Como funciona</summary><p data-i18n="faq1_a">Copie seu endereço, use em qualquer formulário de cadastro e abra a mensagem aqui. Códigos e links de verificação aparecem em destaque. As mensagens são apagadas automaticamente.</p></details>
+    <details><summary data-i18n="faq2_q">Por quanto tempo os e-mails ficam guardados?</summary><p id="faqTtl">Each address keeps up to 20 messages, removed automatically 24 hours after the latest message arrives.</p></details>
+    <details><summary data-i18n="faq3_q">Por que meu código não chegou?</summary><p data-i18n="faq3_a">Alguns serviços bloqueiam domínios de e-mail descartável. Espere um minuto, toque em Atualizar ou use Novo e peça o código de novo.</p></details>
+    <details><summary data-i18n="faq4_q">Alguém pode ler minha caixa de entrada?</summary><p data-i18n="faq4_a">Qualquer pessoa que saiba seu endereço exato pode ler a caixa de entrada, então nunca use o Temp Mail para contas privadas ou sensíveis.</p></details>
+  </section>
+  <aside class="adbox" aria-label="Advertisement"><small>Advertisement</small>
+    <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-8926061392028986" data-ad-slot="9577399585" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+  </aside>
+</main>
+
+<dialog id="dlg">
+  <form id="dlgForm" method="dialog">
+    <h2 data-i18n="dlg_h">Alterar e-mail</h2>
+    <p data-i18n="dlg_p">Escolha seu próprio nome (3-30 caracteres: a-z, 0-9, ponto, hífen, sublinhado).</p>
+    <div class="inp"><input id="dlgName" type="text" maxlength="30" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="meunome" aria-label="Nome do e-mail" data-i18n-ph="dlg_ph" data-i18n-aria="dlg_name_aria"><span id="dlgDomTxt">@mail.gowithdme.com</span><select id="dlgDom" aria-label="Domínio do e-mail" data-i18n-aria="dlg_dom_aria" hidden></select></div>
+    <div class="rline"><button id="dlgRand" class="btn" type="button" data-i18n="rand">Random secure name</button><span id="dlgStr" class="str" aria-live="polite"></span></div>
+    <div id="dlgErr" role="alert"></div>
+    <div class="row"><button id="dlgCancel" class="btn" type="button" data-i18n="cancel">Cancelar</button><button id="dlgOk" class="btn p" type="submit" data-i18n="use_addr">Usar este endereço</button></div>
+  </form>
+</dialog>
+
+<dialog id="qrDlg" class="qr">
+  <h2 data-i18n="qr_h">Código QR</h2>
+  <canvas id="qrCv" width="200" height="200" role="img" aria-label="QR code"></canvas>
+  <p class="qa" id="qrAddr"></p>
+  <p data-i18n="qr_p">Escaneie para copiar este endereço para outro dispositivo. Qualquer pessoa com o endereço pode ler a caixa de entrada.</p>
+  <p class="warn" id="qrErr" hidden data-i18n="qr_fail">Este endereço é longo demais para um código QR.</p>
+  <div class="row"><a id="qrSave" class="btn" download="temp-mail-qr.png" href="#" data-i18n="qr_save">Salvar imagem</a><button id="qrClose" class="btn p" type="button" data-i18n="close">Fechar</button></div>
+</dialog>
+
+<footer>
+  <nav aria-label="Footer"><a href="/guides/" data-i18n="nav_guides">Guias</a><a href="/about" data-i18n="nav_about">Sobre</a><a href="/privacy" data-i18n="foot_privacy">Política de Privacidade</a><a href="mailto:info@gowithdme.com" data-i18n="foot_contact">Contato</a></nav>
+  <p><span data-i18n="foot_warn">Não use para contas bancárias nem sensíveis.</span> &copy; <span id="yr">2026</span> GoWithDME</p>
+</footer>
+
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="/i18n.js" defer></script>
+<script src="/qr.js" defer></script>
+<script src="/app.js" defer></script>
+</body>
+</html>
